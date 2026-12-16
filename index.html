@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Hall — Booking &amp; Venue Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            linen: '#F7F5F0',
+            surface: '#FFFFFF',
+            forest: {
+              DEFAULT: '#1E4D3B',
+              50: '#F2F7F4',
+              100: '#DFECE5',
+              200: '#BBD6C8',
+              700: '#173E30',
+              800: '#123227',
+              900: '#0D241C',
+            },
+            terracotta: {
+              DEFAULT: '#C85A32',
+              50: '#FDF4F0',
+              100: '#F9E4DC',
+              200: '#F1C4B4',
+              600: '#B04A25',
+              700: '#8F3A1B',
+            },
+            brass: {
+              DEFAULT: '#B48A3C',
+              50: '#FBF7EE',
+              100: '#F4EBD4',
+              200: '#E6D2A3',
+              700: '#8A6728',
+              800: '#6E511E',
+            },
+          },
+          boxShadow: {
+            soft: '0 6px 24px -6px rgba(18, 50, 39, 0.08), 0 2px 6px -1px rgba(18, 50, 39, 0.04)',
+            card: '0 14px 34px -12px rgba(18, 50, 39, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #18221E;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ECE9E2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C2C8C4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #96A19B;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptPrintContent,
+      #receiptPrintContent * {
+        visibility: visible;
+      }
+      #receiptPrintContent {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        padding: 24px;
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-linen text-[#18221E] antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E3DFD7]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-forest text-white flex items-center justify-center shadow-xs shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-6h6v6M9 10h.01M15 10h.01" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-forest-900">Community Hall</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-forest-50 text-forest border border-forest-200">
+                Single-Event • INR (₹)
+              </span>
+            </div>
+            <p class="text-xs text-[#5B6862]">Booking &amp; Venue Management</p>
+          </div>
+        </div>
+
+        <!-- Perspective Switcher + Profile + Admin Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          <div class="inline-flex rounded-xl bg-[#F0EDE6] p-1 border border-[#DDD8CE]" role="group" aria-label="Perspective Switcher">
+            <button
+              type="button"
+              id="roleBtnCustomer"
+              onclick="selectCustomerRole()"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <span>Customer</span>
+            </button>
+            <button
+              type="button"
+              id="roleBtnAdmin"
+              onclick="selectAdminRole()"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <span>Admin</span>
+              <span id="adminLockIndicator" class="text-[11px] px-1.5 py-0.2 rounded bg-white/85 text-forest-900 font-mono">🔒</span>
+            </button>
+          </div>
+
+          <!-- Active Admin Badge & Sign Out -->
+          <div id="adminActiveSessionBox" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-forest-50 border border-forest-200 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span id="adminSignedInIdText" class="font-mono font-semibold text-forest-900 max-w-[140px] truncate"></span>
+            <button
+              type="button"
+              onclick="signOutAdmin()"
+              class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold transition"
+            >
+              Sign Out
+            </button>
+          </div>
+
+          <!-- Active Customer Profile Switcher -->
+          <button
+            type="button"
+            id="activeCustomerBtn"
+            onclick="openCustomerModal(false)"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-[#F7F5F0] text-[#18221E] border border-[#DDD8CE] text-xs sm:text-sm font-medium transition flex items-center gap-2"
+            title="Switch active customer profile"
+          >
+            <span class="w-2 h-2 rounded-full bg-forest"></span>
+            <span class="text-[#6B7771] hidden md:inline">Profile:</span>
+            <span id="headerCustomerName" class="font-semibold max-w-[110px] sm:max-w-[145px] truncate"></span>
+            <span class="text-[#88948E] text-xs">▾</span>
+          </button>
+
+          <!-- Register Customer -->
+          <button
+            type="button"
+            onclick="openCustomerModal(true)"
+            class="px-3 py-2 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-700 border border-terracotta-200 text-xs sm:text-sm font-semibold transition"
+          >
+            + Register Customer
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== CUSTOMER VIEW ==================== -->
+    <section id="customerSection" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E3DFD7] pb-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-display font-bold text-forest-900">Reserve a Community Hall</h1>
+          <p class="text-sm text-[#5B6862] mt-1">
+            Single-date, single-slot event bookings only — multi-day and recurring/durable bookings are not permitted.
+          </p>
+        </div>
+
+        <div class="inline-flex rounded-xl bg-white p-1 border border-[#DDD8CE] shadow-2xs self-start">
+          <button
+            type="button"
+            id="custSubTabBrowse"
+            onclick="switchCustomerSubTab('browse')"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition"
+          >
+            Browse Halls &amp; Book
+          </button>
+          <button
+            type="button"
+            id="custSubTabBookings"
+            onclick="switchCustomerSubTab('bookings')"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+          >
+            <span>My Bookings &amp; Receipts</span>
+            <span id="customerBookingCountPill" class="px-2 py-0.5 rounded-full text-xs font-bold bg-terracotta-100 text-terracotta-700 tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Single-Event Policy Banner (No Durable Bookings) -->
+      <div class="rounded-2xl bg-brass-50 border border-brass-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-brass-800">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-md bg-brass-200/70 font-mono font-bold text-[11px] shrink-0">SINGLE-EVENT POLICY</span>
+          <span>
+            Every reservation covers <strong>one calendar date</strong> and <strong>one time slot</strong> only. Durable, multi-day, weekly, or recurring series bookings are not supported.
+          </span>
+        </div>
+        <span class="font-mono font-semibold shrink-0">1 Date • 1 Slot</span>
+      </div>
+
+      <!-- CUSTOMER SUB-TAB 1: BROWSE & BOOK -->
+      <div id="customerBrowseView" class="space-y-6">
+        <!-- Filter Controls -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3DFD7] shadow-soft">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+            <div class="lg:col-span-3">
+              <label for="custSearchInput" class="block text-xs font-bold uppercase tracking-wider text-[#6B7771] mb-1.5">Search</label>
+              <input
+                id="custSearchInput"
+                type="text"
+                oninput="renderCustomerHallsList()"
+                placeholder="Hall ID (HALL-01), name, locality..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD8CE] bg-linen/60 focus:bg-white focus:border-forest outline-none text-sm"
+              />
+            </div>
+
+            <div class="lg:col-span-2">
+              <label for="custAvailFilter" class="block text-xs font-bold uppercase tracking-wider text-[#6B7771] mb-1.5">Availability</label>
+              <select
+                id="custAvailFilter"
+                onchange="renderCustomerHallsList()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[#DDD8CE] bg-linen/60 focus:bg-white focus:border-forest outline-none text-sm"
+              >
+                <option value="ALL">All Active Halls</option>
+                <option value="OPEN_ON_DATE">Open on Selected Date</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <label for="custCapFilter" class="block text-xs font-bold uppercase tracking-wider text-[#6B7771] mb-1.5">Min Capacity</label>
+              <select
+                id="custCapFilter"
+                onchange="renderCustomerHallsList()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[#DDD8CE] bg-linen/60 focus:bg-white focus:border-forest outline-none text-sm"
+              >
+                <option value="0">Any Guests</option>
+                <option value="100">100+ Guests</option>
+                <option value="250">250+ Guests</option>
+                <option value="500">500+ Guests</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <label for="custBudgetFilter" class="block text-xs font-bold uppercase tracking-wider text-[#6B7771] mb-1.5">Max Full Day (₹)</label>
+              <select
+                id="custBudgetFilter"
+                onchange="renderCustomerHallsList()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[#DDD8CE] bg-linen/60 focus:bg-white focus:border-forest outline-none text-sm"
+              >
+                <option value="99999999">Any Budget</option>
+                <option value="25000">Up to ₹25,000</option>
+                <option value="50000">Up to ₹50,000</option>
+                <option value="100000">Up to ₹1,00,000</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <label for="custSortFilter" class="block text-xs font-bold uppercase tracking-wider text-[#6B7771] mb-1.5">Sort By</label>
+              <select
+                id="custSortFilter"
+                onchange="renderCustomerHallsList()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[#DDD8CE] bg-linen/60 focus:bg-white focus:border-forest outline-none text-sm"
+              >
+                <option value="featured">Recommended</option>
+                <option value="price_asc">Full Day: Low to High</option>
+                <option value="price_desc">Full Day: High to Low</option>
+                <option value="cap_desc">Capacity: High to Low</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-1">
+              <button
+                type="button"
+                onclick="resetCustomerFilters()"
+                class="w-full px-3 py-2.5 rounded-xl bg-[#F0EDE6] hover:bg-[#E4DFD4] text-[#2C3833] text-xs font-semibold transition"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Halls Grid + Booking Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <!-- Left 7 Columns: Halls -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-display font-bold text-forest-900">Available Community Halls</h2>
+              <span id="hallMatchCountLabel" class="text-xs font-semibold text-[#6B7771] tabular-nums">0 halls</span>
+            </div>
+            <div id="customerHallsContainer" class="space-y-4"></div>
+          </div>
+
+          <!-- Right 5 Columns: Single-Event Booking Calculator & Slot Matrix -->
+          <div id="bookingDrawerPanel" class="lg:col-span-5 lg:sticky lg:top-20">
+            <div class="bg-white rounded-2xl border border-[#DDD8CE] shadow-card overflow-hidden">
+              <div class="bg-forest text-white px-5 py-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="panelHallIdBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-brass-200">HALL-01</span>
+                  <span id="panelDepositBadge" class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white/15 tabular-nums">₹0 Deposit</span>
+                </div>
+                <h3 id="panelHallTitle" class="text-lg font-display font-bold mt-1.5">Select a Hall</h3>
+                <p id="panelHallSubtitle" class="text-xs text-forest-100 mt-0.5">Choose a hall or available single slot</p>
+              </div>
+
+              <form id="createBookingForm" onsubmit="submitHallBooking(event)" class="p-5 space-y-4">
+                <!-- Active Customer Summary -->
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-linen border border-[#E3DFD7] text-xs">
+                  <div class="min-w-0">
+                    <span class="text-[#6B7771]">Reserving for:</span>
+                    <strong id="panelCustomerName" class="text-forest-900 ml-1"></strong>
+                    <span id="panelCustomerPhone" class="text-[#5B6862] ml-1 font-mono"></span>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="openCustomerModal(false)"
+                    class="shrink-0 font-semibold text-terracotta hover:text-terracotta-700 underline"
+                  >
+                    Change
+                  </button>
+                </div>
+
+                <!-- Single Event Date + Quick Date Chips -->
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                    <label for="bookingEventDate" class="block text-xs font-bold uppercase tracking-wider text-[#5B6862]">
+                      Single Event Date
+                    </label>
+                    <div id="quickDateButtons" class="flex items-center gap-1 flex-wrap"></div>
+                  </div>
+                  <input
+                    id="bookingEventDate"
+                    type="date"
+                    required
+                    onchange="onBookingDateChanged()"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD8CE] focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none text-sm font-mono font-medium"
+                  />
+                  <p class="text-[11px] text-[#6B7771] mt-1">Single-day event only — multi-day or durable reservations are not allowed.</p>
+                </div>
+
+                <!-- Single Slot Selector -->
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#5B6862]">
+                      Select One Time Slot
+                    </label>
+                    <span class="text-[11px] text-[#6B7771]">Full Day blocks sub-slots</span>
+                  </div>
+                  <div id="slotOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                  <p id="slotConflictAlert" class="hidden mt-2 text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                </div>
+
+                <!-- Event Type & Guest Count -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="bookingEventType" class="block text-xs font-bold uppercase tracking-wider text-[#5B6862] mb-1">
+                      Event Purpose
+                    </label>
+                    <select
+                      id="bookingEventType"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white focus:border-forest outline-none text-sm"
+                    >
+                      <option value="Wedding &amp; Reception">Wedding &amp; Reception</option>
+                      <option value="Family Celebration / Birthday">Family Celebration / Birthday</option>
+                      <option value="Cultural / Sangeet / Sabha">Cultural / Sangeet / Sabha</option>
+                      <option value="Community / Society Meeting">Community / Society Meeting</option>
+                      <option value="Workshop / Seminar">Workshop / Seminar</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="bookingGuestCount" class="block text-xs font-bold uppercase tracking-wider text-[#5B6862] mb-1">
+                      Guest Count
+                    </label>
+                    <input
+                      id="bookingGuestCount"
+                      type="number"
+                      min="10"
+                      max="5000"
+                      value="150"
+                      required
+                      oninput="updateGuestCapacityWarning()"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] focus:border-forest outline-none text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                </div>
+                <p id="guestCapacityAlert" class="hidden text-xs font-medium text-brass-800 bg-brass-50 border border-brass-200 rounded-xl px-3 py-2"></p>
+
+                <!-- Advance Share & Payment Method -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="bookingAdvancePct" class="block text-xs font-bold uppercase tracking-wider text-[#5B6862] mb-1">
+                      Advance Share
+                    </label>
+                    <select
+                      id="bookingAdvancePct"
+                      onchange="refreshSlotMatrixAndCalculator()"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white focus:border-forest outline-none text-sm"
+                    >
+                      <option value="30">30% Advance</option>
+                      <option value="50" selected>50% Advance</option>
+                      <option value="100">100% Full Payment</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="bookingPaymentMethod" class="block text-xs font-bold uppercase tracking-wider text-[#5B6862] mb-1">
+                      Payment Mode
+                    </label>
+                    <select
+                      id="bookingPaymentMethod"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white focus:border-forest outline-none text-sm"
+                    >
+                      <option value="UPI">UPI</option>
+                      <option value="Card">Card</option>
+                      <option value="NetBanking">NetBanking</option>
+                      <option value="Cash">Cash</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Live INR Summary -->
+                <div class="rounded-xl bg-linen border border-[#E0DBD0] p-3.5 space-y-2 text-sm tabular-nums">
+                  <div class="flex justify-between">
+                    <span class="text-[#5B6862]">Event Tariff</span>
+                    <span id="sumSlotTariff" class="font-mono font-bold text-[#18221E]">₹0</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#5B6862]">Refundable Security Deposit</span>
+                    <span id="sumSecurityDeposit" class="font-mono font-semibold text-forest">₹0</span>
+                  </div>
+                  <div class="flex justify-between pt-1.5 border-t border-[#E0DBD0]">
+                    <span class="font-bold text-[#18221E]">Total Payable</span>
+                    <span id="sumTotalPayable" class="font-mono font-extrabold text-forest-900">₹0</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#5B6862]">Advance Amount (<span id="sumAdvancePctLabel">50</span>%)</span>
+                    <span id="sumAdvanceAmount" class="font-mono font-bold text-terracotta-700">₹0</span>
+                  </div>
+                  <div class="flex justify-between pt-1 border-t border-[#E0DBD0]/80 text-xs">
+                    <span class="text-[#5B6862]">Remaining Balance Due</span>
+                    <span id="sumBalanceDue" class="font-mono font-bold text-brass-800">₹0</span>
+                  </div>
+                </div>
+
+                <button
+                  id="btnConfirmBooking"
+                  type="submit"
+                  class="w-full py-3 px-4 rounded-xl bg-terracotta hover:bg-terracotta-600 disabled:bg-[#C6CCC9] disabled:cursor-not-allowed text-white font-semibold text-sm shadow-xs transition"
+                >
+                  Confirm Single-Event Booking
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMER SUB-TAB 2: MY BOOKINGS & RECEIPTS -->
+      <div id="customerBookingsView" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-[#E3DFD7] shadow-soft p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-display font-bold text-forest-900">My Bookings &amp; Receipts</h2>
+              <p id="custBookingsScopeLabel" class="text-xs text-[#5B6862]"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select
+                id="custBookingStatusFilter"
+                onchange="renderCustomerBookingsList()"
+                class="px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white text-xs sm:text-sm outline-none"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-linen border border-[#DDD8CE] text-xs font-medium text-[#2C3833] cursor-pointer">
+                <input id="custShowAllProfilesToggle" type="checkbox" onchange="renderCustomerBookingsList()" class="rounded text-forest" />
+                <span>Show all customers</span>
+              </label>
+            </div>
+          </div>
+          <div id="customerBookingsList" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN VIEW ==================== -->
+    <section id="adminSection" class="hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E3DFD7] pb-4">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-2xl sm:text-3xl font-display font-bold text-forest-900">Admin Operations Console</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-forest text-white">AUTHENTICATED</span>
+          </div>
+          <p class="text-sm text-[#5B6862] mt-1">
+            Add &amp; manage halls by Hall ID, review single-slot bookings, collect remaining balances, and inspect the ledger.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-white p-1 border border-[#DDD8CE] shadow-2xs overflow-x-auto max-w-full">
+            <button
+              type="button"
+              id="adminTabBookings"
+              onclick="switchAdminSubTab('bookings')"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+            >
+              Dashboard &amp; Bookings
+            </button>
+            <button
+              type="button"
+              id="adminTabHalls"
+              onclick="switchAdminSubTab('halls')"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+            >
+              Manage Halls
+            </button>
+            <button
+              type="button"
+              id="adminTabLedger"
+              onclick="switchAdminSubTab('ledger')"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+            >
+              Customers &amp; Payments Ledger
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="resetApplicationData()"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-[#5B6862] hover:text-rose-700 border border-[#DDD8CE] hover:border-rose-200 text-xs font-semibold transition"
+            title="Reset Demo Data"
+          >
+            Reset Demo Data
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 tabular-nums">
+        <div class="bg-white rounded-2xl p-5 border border-[#E3DFD7] shadow-soft">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#6B7771]">Total Halls</p>
+          <p id="kpiTotalHallsVal" class="text-2xl sm:text-3xl font-display font-extrabold text-forest-900 mt-1.5">0</p>
+          <p id="kpiHallsSubVal" class="text-xs text-[#5B6862] mt-1"></p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-[#E3DFD7] shadow-soft">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#6B7771]">Active / Upcoming Bookings</p>
+          <p id="kpiActiveBookingsVal" class="text-2xl sm:text-3xl font-display font-extrabold text-forest-900 mt-1.5">0</p>
+          <p id="kpiBookingsSubVal" class="text-xs text-[#5B6862] mt-1"></p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-[#E3DFD7] shadow-soft">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#6B7771]">Collected Revenue (₹)</p>
+          <p id="kpiCollectedRevenueVal" class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-700 mt-1.5">₹0</p>
+          <p class="text-xs text-[#5B6862] mt-1">Advance &amp; balance received</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-[#E3DFD7] shadow-soft">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#6B7771]">Pending Balance (₹)</p>
+          <p id="kpiPendingBalanceVal" class="text-2xl sm:text-3xl font-mono font-extrabold text-brass-800 mt-1.5">₹0</p>
+          <p class="text-xs text-[#5B6862] mt-1">Across non-cancelled bookings</p>
+        </div>
+      </div>
+
+      <!-- Quick Filter Chips -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="qFilter_ALL" onclick="setAdminQuickFilter('ALL')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition">
+          All Bookings
+        </button>
+        <button type="button" id="qFilter_NEXT_7_DAYS" onclick="setAdminQuickFilter('NEXT_7_DAYS')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition">
+          Next 7 Days
+        </button>
+        <button type="button" id="qFilter_BALANCE_DUE" onclick="setAdminQuickFilter('BALANCE_DUE')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition">
+          Balance Due
+        </button>
+        <button type="button" id="qFilter_PENDING_APPROVAL" onclick="setAdminQuickFilter('PENDING_APPROVAL')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition">
+          Pending Approval
+        </button>
+      </div>
+
+      <!-- ADMIN TAB 1: BOOKINGS -->
+      <div id="adminBookingsView" class="space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3DFD7] shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-display font-bold text-forest-900">Bookings Management</h2>
+            <p class="text-xs text-[#5B6862]">Approve pending requests, mark completed, or cancel to immediately release the slot.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <input
+              id="adminBookingSearch"
+              type="text"
+              oninput="renderAdminBookingsList()"
+              placeholder="Search ID, HALL-01, customer, hall..."
+              class="px-3.5 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest"
+            />
+            <select
+              id="adminBookingStatusSelect"
+              onchange="renderAdminBookingsList()"
+              class="px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white text-sm outline-none focus:border-forest"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminBookingsList" class="space-y-4"></div>
+      </div>
+
+      <!-- ADMIN TAB 2: MANAGE HALLS -->
+      <div id="adminHallsView" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-[#E3DFD7] shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-display font-bold text-forest-900">Community Halls &amp; Hall IDs</h2>
+            <p class="text-xs text-[#5B6862]">Create new halls with unique Hall IDs, edit slot tariffs &amp; deposits, or toggle Active / Maintenance.</p>
+          </div>
+          <button
+            type="button"
+            onclick="openHallEditorModal(null)"
+            class="px-4 py-2.5 rounded-xl bg-forest hover:bg-forest-700 text-white text-sm font-semibold transition self-start sm:self-auto"
+          >
+            + Add New Hall
+          </button>
+        </div>
+        <div id="adminHallsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- ADMIN TAB 3: CUSTOMERS & PAYMENTS LEDGER -->
+      <div id="adminLedgerView" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-[#E3DFD7] shadow-soft overflow-hidden">
+          <div class="p-5 border-b border-[#E3DFD7] flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-display font-bold text-forest-900">Registered Customers</h2>
+              <p class="text-xs text-[#5B6862]">Booking count, total billed, amount paid, and remaining balance per customer.</p>
+            </div>
+            <button
+              type="button"
+              onclick="openCustomerModal(true)"
+              class="px-3.5 py-2 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-700 border border-terracotta-200 text-xs font-semibold transition"
+            >
+              + Register Customer
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse tabular-nums">
+              <thead>
+                <tr class="bg-linen border-b border-[#E3DFD7] text-[11px] font-bold uppercase tracking-wider text-[#6B7771]">
+                  <th class="py-3 px-4">Customer</th>
+                  <th class="py-3 px-4">Phone &amp; Email</th>
+                  <th class="py-3 px-4">Locality / Address</th>
+                  <th class="py-3 px-4 text-center">Bookings</th>
+                  <th class="py-3 px-4 text-right">Billed (₹)</th>
+                  <th class="py-3 px-4 text-right">Paid (₹)</th>
+                  <th class="py-3 px-4 text-right">Due (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="adminCustomersTableBody" class="divide-y divide-[#EFECE6] text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E3DFD7] shadow-soft overflow-hidden">
+          <div class="p-5 border-b border-[#E3DFD7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-display font-bold text-forest-900">Unified Payments Ledger</h2>
+              <p class="text-xs text-[#5B6862]">Complete audit log of advance and balance payments across bookings.</p>
+            </div>
+            <select
+              id="adminLedgerMethodFilter"
+              onchange="renderAdminPaymentsLedgerTable()"
+              class="px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white text-xs sm:text-sm outline-none self-start sm:self-auto"
+            >
+              <option value="ALL">All Modes</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+              <option value="NetBanking">NetBanking</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse tabular-nums">
+              <thead>
+                <tr class="bg-linen border-b border-[#E3DFD7] text-[11px] font-bold uppercase tracking-wider text-[#6B7771]">
+                  <th class="py-3 px-4">Txn ID</th>
+                  <th class="py-3 px-4">Booking ID</th>
+                  <th class="py-3 px-4">Hall ID</th>
+                  <th class="py-3 px-4">Customer</th>
+                  <th class="py-3 px-4">Mode</th>
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-4 text-right">Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="adminPaymentsLedgerBody" class="divide-y divide-[#EFECE6] text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-[#E3DFD7] py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B7771]">
+      <p><strong class="text-forest-900">Community Hall</strong> — Booking &amp; Venue Management • Single-Event Slot Bookings Only • INR (₹)</p>
+      <p>Single-date, single-slot reservations only; no multi-day or durable bookings.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Admin Login Modal -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0D241C]/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#DDD8CE] overflow-hidden">
+      <div class="bg-forest text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-brass-200">Admin Portal Access</span>
+          <h3 class="text-lg font-display font-bold mt-0.5">Sign In to Admin Console</h3>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+
+      <form id="adminLoginForm" onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+        <div class="rounded-xl bg-linen border border-[#E0DBD0] p-3.5 text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold uppercase tracking-wider text-[10px] text-forest-900">Demo Credentials</span>
+            <button
+              type="button"
+              onclick="fillDemoAdminCredentials()"
+              class="px-2.5 py-1 rounded-lg bg-forest hover:bg-forest-700 text-white font-semibold text-[11px] transition"
+            >
+              Fill Demo Credentials
+            </button>
+          </div>
+          <div class="space-y-1 font-mono text-[#18221E] bg-white rounded-lg p-2.5 border border-[#E3DFD7]">
+            <div><span class="font-sans text-[#6B7771]">User ID:</span> <strong>admin@communityhall.in</strong></div>
+            <div><span class="font-sans text-[#6B7771]">Password:</span> <strong>HallAdmin@2026</strong></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="adminUserIdInput" class="block text-xs font-bold text-[#2C3833] mb-1">Admin User ID</label>
+          <input
+            id="adminUserIdInput"
+            type="text"
+            autocomplete="username"
+            placeholder="admin@communityhall.in"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD8CE] focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-bold text-[#2C3833] mb-1">Password</label>
+          <div class="relative">
+            <input
+              id="adminPasswordInput"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter password"
+              class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-[#DDD8CE] focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none text-sm"
+            />
+            <button
+              type="button"
+              id="toggleAdminPwdBtn"
+              onclick="toggleAdminPasswordVisibility()"
+              class="absolute right-2.5 top-2 px-2 py-1 rounded-lg text-xs font-semibold text-[#5B6862] hover:bg-linen"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <p id="adminLoginErrorMsg" class="hidden text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onclick="closeAdminLoginModal()"
+            class="px-4 py-2 rounded-xl bg-[#F0EDE6] hover:bg-[#E4DFD4] text-[#2C3833] text-sm font-semibold transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-forest hover:bg-forest-700 text-white text-sm font-semibold transition"
+          >
+            Sign In
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Customer Switcher & Registration Modal -->
+  <div id="customerProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0D241C]/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-[#DDD8CE] overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-[#E3DFD7] flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-display font-bold text-forest-900">Customer Profile &amp; Registration</h3>
+          <p class="text-xs text-[#5B6862]">Choose a registered customer or register a new profile</p>
+        </div>
+        <button type="button" onclick="closeModalById('customerProfileModal')" class="p-1.5 rounded-lg text-[#6B7771] hover:bg-linen">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-[#6B7771] mb-2">Registered Customers</p>
+          <div id="existingCustomerCards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <form id="registerCustomerForm" onsubmit="submitNewCustomerRegistration(event)" class="pt-4 border-t border-[#E3DFD7] space-y-3">
+          <h4 class="text-sm font-display font-bold text-forest-900">+ Register Customer</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="newCustName" class="block text-xs font-semibold text-[#2C3833] mb-1">Full Name *</label>
+              <input id="newCustName" type="text" required placeholder="e.g., Kavita Nair" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest" />
+            </div>
+            <div>
+              <label for="newCustPhone" class="block text-xs font-semibold text-[#2C3833] mb-1">Phone *</label>
+              <input id="newCustPhone" type="tel" required placeholder="+91 98451 11220" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="newCustEmail" class="block text-xs font-semibold text-[#2C3833] mb-1">Email *</label>
+              <input id="newCustEmail" type="email" required placeholder="kavita.nair@example.in" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest" />
+            </div>
+            <div>
+              <label for="newCustAddress" class="block text-xs font-semibold text-[#2C3833] mb-1">Locality / Address *</label>
+              <input id="newCustAddress" type="text" required placeholder="Malleshwaram 8th Cross, Bengaluru" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest" />
+            </div>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-600 text-white text-sm font-semibold transition">
+              Register &amp; Select Customer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Admin Add / Edit Hall Modal (with Hall ID) -->
+  <div id="hallEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0D241C]/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-[#DDD8CE] overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-[#E3DFD7] flex items-center justify-between">
+        <div>
+          <h3 id="hallEditorTitle" class="text-lg font-display font-bold text-forest-900">Add New Hall</h3>
+          <p class="text-xs text-[#5B6862]">Configure Hall ID, name, locality, capacity, slot tariffs in ₹, deposit, and status</p>
+        </div>
+        <button type="button" onclick="closeModalById('hallEditorModal')" class="p-1.5 rounded-lg text-[#6B7771] hover:bg-linen">✕</button>
+      </div>
+
+      <form id="hallEditorForm" onsubmit="submitHallEditor(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="editHallOriginalIdField" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="editHallIdInput" class="block text-xs font-semibold text-[#2C3833] mb-1">Hall ID *</label>
+            <input
+              id="editHallIdInput"
+              type="text"
+              required
+              placeholder="HALL-05"
+              class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm font-mono font-bold uppercase outline-none focus:border-forest"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="editHallName" class="block text-xs font-semibold text-[#2C3833] mb-1">Hall Name *</label>
+            <input id="editHallName" type="text" required placeholder="e.g., Shantiniketan Sabhagriha" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editHallLocality" class="block text-xs font-semibold text-[#2C3833] mb-1">Locality / Zone *</label>
+            <input id="editHallLocality" type="text" required placeholder="e.g., Koramangala 4th Block, Bengaluru" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest" />
+          </div>
+          <div>
+            <label for="editHallStatus" class="block text-xs font-semibold text-[#2C3833] mb-1">Status *</label>
+            <select id="editHallStatus" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white text-sm outline-none focus:border-forest">
+              <option value="Active">Active</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editHallCapacity" class="block text-xs font-semibold text-[#2C3833] mb-1">Guest Capacity *</label>
+            <input id="editHallCapacity" type="number" min="20" max="5000" required class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm font-mono outline-none focus:border-forest" />
+          </div>
+          <div>
+            <label for="editHallDeposit" class="block text-xs font-semibold text-[#2C3833] mb-1">Refundable Security Deposit (₹) *</label>
+            <input id="editHallDeposit" type="number" min="0" step="500" required class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm font-mono outline-none focus:border-forest" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="editHallMorning" class="block text-xs font-semibold text-[#2C3833] mb-1">Morning (07–12) ₹ *</label>
+            <input id="editHallMorning" type="number" min="500" step="500" required class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm font-mono outline-none focus:border-forest" />
+          </div>
+          <div>
+            <label for="editHallAfternoon" class="block text-xs font-semibold text-[#2C3833] mb-1">Afternoon (12:30–17) ₹ *</label>
+            <input id="editHallAfternoon" type="number" min="500" step="500" required class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm font-mono outline-none focus:border-forest" />
+          </div>
+          <div>
+            <label for="editHallEvening" class="block text-xs font-semibold text-[#2C3833] mb-1">Evening/Night (17:30–23) ₹ *</label>
+            <input id="editHallEvening" type="number" min="500" step="500" required class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm font-mono outline-none focus:border-forest" />
+          </div>
+          <div>
+            <label for="editHallFullDay" class="block text-xs font-semibold text-[#2C3833] mb-1">Full Day (07–23) ₹ *</label>
+            <input id="editHallFullDay" type="number" min="1000" step="500" required class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm font-mono outline-none focus:border-forest" />
+          </div>
+        </div>
+
+        <div>
+          <label for="editHallAmenities" class="block text-xs font-semibold text-[#2C3833] mb-1">Amenities (comma-separated)</label>
+          <input id="editHallAmenities" type="text" placeholder="Central AC, Stage &amp; Sound, Dining Hall, Parking" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] text-sm outline-none focus:border-forest" />
+        </div>
+
+        <p id="hallEditorErrorMsg" class="hidden text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModalById('hallEditorModal')" class="px-4 py-2 rounded-xl bg-[#F0EDE6] hover:bg-[#E4DFD4] text-[#2C3833] text-sm font-semibold">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-700 text-white text-sm font-semibold">
+            Save Hall
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Booking Confirmation Details Modal -->
+  <div id="bookingConfirmationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0D241C]/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#DDD8CE] overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-forest text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-brass-200">Single-Event Reservation Confirmed</span>
+          <h3 class="text-lg font-display font-bold mt-0.5">Booking Confirmation Details</h3>
+        </div>
+        <button type="button" onclick="closeModalById('bookingConfirmationModal')" class="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+
+      <div id="bookingConfirmationBody" class="p-6 overflow-y-auto space-y-4 text-sm"></div>
+
+      <div class="px-6 py-4 bg-linen border-t border-[#E3DFD7] flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          id="confViewReceiptBtn"
+          class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-700 text-white text-xs sm:text-sm font-semibold transition"
+        >
+          View / Print Receipt
+        </button>
+        <button
+          type="button"
+          onclick="closeModalById('bookingConfirmationModal')"
+          class="px-4 py-2 rounded-xl bg-white hover:bg-[#F0EDE6] text-[#2C3833] border border-[#DDD8CE] text-xs sm:text-sm font-semibold transition"
+        >
+          Book Another Slot
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- 5. Payment Modal -->
+  <div id="paymentActionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0D241C]/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#DDD8CE] overflow-hidden">
+      <div class="px-6 py-4 border-b border-[#E3DFD7] flex items-center justify-between">
+        <div>
+          <h3 id="paymentActionTitle" class="text-lg font-display font-bold text-forest-900">Pay Remaining Balance</h3>
+          <p id="paymentActionSubtitle" class="text-xs text-[#5B6862] font-mono"></p>
+        </div>
+        <button type="button" onclick="closeModalById('paymentActionModal')" class="p-1.5 rounded-lg text-[#6B7771] hover:bg-linen">✕</button>
+      </div>
+
+      <form id="paymentActionForm" onsubmit="submitPaymentAction(event)" class="p-6 space-y-4">
+        <input type="hidden" id="payBookingIdField" />
+
+        <div class="rounded-xl bg-linen border border-[#E0DBD0] p-3.5 space-y-1.5 text-sm tabular-nums">
+          <div class="flex justify-between">
+            <span class="text-[#5B6862]">Total Payable</span>
+            <span id="paySummaryTotal" class="font-mono font-bold">₹0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#5B6862]">Paid So Far</span>
+            <span id="paySummaryPaid" class="font-mono font-semibold text-emerald-700">₹0</span>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-[#E0DBD0]">
+            <span class="font-bold text-[#18221E]">Remaining Balance</span>
+            <span id="paySummaryDue" class="font-mono font-bold text-brass-800">₹0</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="payAmountInput" class="block text-xs font-bold text-[#2C3833] mb-1">Amount (₹) *</label>
+          <input
+            id="payAmountInput"
+            type="number"
+            min="1"
+            step="1"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD8CE] text-sm font-mono font-semibold outline-none focus:border-forest"
+          />
+          <div class="flex gap-2 mt-2">
+            <button type="button" onclick="setPayPreset('half')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-linen hover:bg-[#E4DFD4] text-[#2C3833]">
+              50% Due
+            </button>
+            <button type="button" onclick="setPayPreset('full')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800">
+              Full Balance Due
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="payMethodSelect" class="block text-xs font-bold text-[#2C3833] mb-1">Payment Mode</label>
+          <select id="payMethodSelect" class="w-full px-3 py-2 rounded-xl border border-[#DDD8CE] bg-white text-sm outline-none focus:border-forest">
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+            <option value="NetBanking">NetBanking</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModalById('paymentActionModal')" class="px-4 py-2 rounded-xl bg-[#F0EDE6] text-[#2C3833] text-sm font-semibold">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+            Record Payment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. Printable Official Receipt Modal -->
+  <div id="bookingReceiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0D241C]/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#DDD8CE] overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-3.5 border-b border-[#E3DFD7] flex items-center justify-between no-print">
+        <span class="text-sm font-bold text-forest-900">Official Receipt</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-forest hover:bg-forest-700 text-white text-xs font-semibold">
+            Print Receipt
+          </button>
+          <button type="button" onclick="closeModalById('bookingReceiptModal')" class="p-1.5 rounded-lg text-[#6B7771] hover:bg-linen">✕</button>
+        </div>
+      </div>
+      <div id="receiptPrintContent" class="p-6 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Community Hall — Booking & Venue Management
+     * Single-file application supporting:
+     * - Customer & Admin perspectives with Admin User ID & Password login
+     * - Hall IDs (HALL-01..HALL-04 + auto-generated HALL-05+) and + Add New Hall for Admin
+     * - Strict single-date, single-slot event bookings only (no multi-day or durable bookings)
+     * - Live slot availability & overlap conflict protection
+     * - INR (₹) tariff, refundable deposit, advance & remaining balance calculation
+     * - Customer confirmation details and printable receipts
+     */
+
+    const STORAGE_KEY = 'community_hall_single_event_v1';
+
+    const ADMIN_CREDENTIALS = {
+      userId: 'admin@communityhall.in',
+      password: 'HallAdmin@2026',
+    };
+
+    const SLOTS = [
+      { id: 'MORNING', label: 'Morning', windowText: '07:00–12:00', rateKey: 'morningRate' },
+      { id: 'AFTERNOON', label: 'Afternoon', windowText: '12:30–17:00', rateKey: 'afternoonRate' },
+      { id: 'EVENING', label: 'Evening / Night', windowText: '17:30–23:00', rateKey: 'eveningRate' },
+      { id: 'FULL_DAY', label: 'Full Day Package', windowText: '07:00–23:00', rateKey: 'fullDayRate' },
+    ];
+
+    function isoOffset(days) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + days);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function upcomingWeekendIso() {
+      const dt = new Date();
+      const day = dt.getDay();
+      let diff = (6 - day + 7) % 7;
+      if (diff === 0) diff = 7;
+      return isoOffset(diff);
+    }
+
+    function formatRupees(amount) {
+      return '₹' + Math.round(Number(amount) || 0).toLocaleString('en-IN');
+    }
+
+    function formatDateShort(isoStr) {
+      if (!isoStr) return '—';
+      const [y, m, d] = isoStr.split('-').map(Number);
+      if (!y || !m || !d) return isoStr;
+      return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function nextHallIdSuggestion() {
+      let maxNum = 4;
+      (appState?.halls || []).forEach((h) => {
+        const match = String(h.id || '').match(/(\d+)$/);
+        if (match) {
+          const n = Number(match[1]);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      return 'HALL-' + String(maxNum + 1).padStart(2, '0');
+    }
+
+    function buildSeedState() {
+      const d0 = isoOffset(0);
+      const d2 = isoOffset(2);
+      const d4 = isoOffset(4);
+      const d6 = isoOffset(6);
+      const dPast = isoOffset(-3);
+
+      return {
+        perspective: 'customer',
+        isAdminAuthenticated: false,
+        adminUserId: '',
+        customerSubTab: 'browse',
+        adminSubTab: 'bookings',
+        adminQuickFilter: 'ALL',
+        activeCustomerId: 'C-101',
+        selectedHallId: 'HALL-01',
+        selectedDate: d2,
+        selectedSlotId: 'MORNING',
+        halls: [
+          {
+            id: 'HALL-01',
+            name: 'Kasturba Civic Banquet Hall',
+            locality: 'Indiranagar 100 Feet Road, Bengaluru',
+            capacity: 450,
+            morningRate: 22000,
+            afternoonRate: 18000,
+            eveningRate: 30000,
+            fullDayRate: 62000,
+            securityDeposit: 10000,
+            amenities: ['Central AC', 'Stage & Sound', 'Catering Kitchen', 'Parking'],
+            status: 'Active',
+          },
+          {
+            id: 'HALL-02',
+            name: 'Sahyadri Community Sabhagriha',
+            locality: 'Kothrud Paud Road, Pune',
+            capacity: 200,
+            morningRate: 12000,
+            afternoonRate: 10000,
+            eveningRate: 16000,
+            fullDayRate: 34000,
+            securityDeposit: 6000,
+            amenities: ['Air Conditioned', 'Projector & Mic', 'Dining Space', 'Lift Access'],
+            status: 'Active',
+          },
+          {
+            id: 'HALL-03',
+            name: 'Nataraj Cultural Auditorium',
+            locality: 'Adyar Kasturba Nagar, Chennai',
+            capacity: 650,
+            morningRate: 36000,
+            afternoonRate: 28000,
+            eveningRate: 48000,
+            fullDayRate: 95000,
+            securityDeposit: 20000,
+            amenities: ['Central AC', 'Stage & Sound', 'Green Rooms', 'Parking'],
+            status: 'Active',
+          },
+          {
+            id: 'HALL-04',
+            name: 'Aravalli Welfare & Seminar Hall',
+            locality: 'Gomti Nagar Vibhuti Khand, Lucknow',
+            capacity: 110,
+            morningRate: 7500,
+            afternoonRate: 6500,
+            eveningRate: 9000,
+            fullDayRate: 20000,
+            securityDeposit: 4000,
+            amenities: ['Air Conditioned', 'Projector & Mic', 'Pantry', 'Wi-Fi'],
+            status: 'Maintenance',
+          },
+        ],
+        customers: [
+          {
+            id: 'C-101',
+            name: 'Arjun Deshpande',
+            phone: '+91 98450 31209',
+            email: 'arjun.deshpande@example.in',
+            address: 'Shanti Vihar Residency, Wing B, Indiranagar',
+          },
+          {
+            id: 'C-102',
+            name: 'Priya Subramanian',
+            phone: '+91 98802 44190',
+            email: 'priya.subramanian@example.in',
+            address: 'Lotus Enclave, Adyar',
+          },
+          {
+            id: 'C-103',
+            name: 'Vikramaditya Joshi',
+            phone: '+91 98220 77812',
+            email: 'vikram.joshi@example.in',
+            address: 'Sahyadri Cooperative Housing, Kothrud',
+          },
+        ],
+        bookings: [
+          {
+            id: 'BK-1001',
+            receiptId: 'RCP-1001',
+            hallId: 'HALL-01',
+            customerId: 'C-101',
+            date: d2,
+            slotId: 'EVENING',
+            eventType: 'Wedding & Reception',
+            guests: 360,
+            slotTariff: 30000,
+            securityDeposit: 10000,
+            totalAmount: 40000,
+            advanceAmount: 20000,
+            paidAmount: 20000,
+            paymentMethod: 'UPI',
+            status: 'Confirmed',
+            createdAt: isoOffset(-2),
+            payments: [
+              {
+                txnId: 'TXN-9001',
+                amount: 20000,
+                method: 'UPI',
+                date: isoOffset(-2),
+              },
+            ],
+          },
+          {
+            id: 'BK-1002',
+            receiptId: 'RCP-1002',
+            hallId: 'HALL-02',
+            customerId: 'C-102',
+            date: d4,
+            slotId: 'MORNING',
+            eventType: 'Family Celebration / Birthday',
+            guests: 150,
+            slotTariff: 12000,
+            securityDeposit: 6000,
+            totalAmount: 18000,
+            advanceAmount: 9000,
+            paidAmount: 9000,
+            paymentMethod: 'NetBanking',
+            status: 'Confirmed',
+            createdAt: isoOffset(-1),
+            payments: [
+              {
+                txnId: 'TXN-9002',
+                amount: 9000,
+                method: 'NetBanking',
+                date: isoOffset(-1),
+              },
+            ],
+          },
+          {
+            id: 'BK-1003',
+            receiptId: 'RCP-1003',
+            hallId: 'HALL-03',
+            customerId: 'C-103',
+            date: d6,
+            slotId: 'FULL_DAY',
+            eventType: 'Cultural / Sangeet / Sabha',
+            guests: 540,
+            slotTariff: 95000,
+            securityDeposit: 20000,
+            totalAmount: 115000,
+            advanceAmount: 57500,
+            paidAmount: 0,
+            paymentMethod: 'Card',
+            status: 'Pending',
+            createdAt: d0,
+            payments: [],
+          },
+          {
+            id: 'BK-1004',
+            receiptId: 'RCP-1004',
+            hallId: 'HALL-01',
+            customerId: 'C-101',
+            date: dPast,
+            slotId: 'AFTERNOON',
+            eventType: 'Community / Society Meeting',
+            guests: 180,
+            slotTariff: 18000,
+            securityDeposit: 10000,
+            totalAmount: 28000,
+            advanceAmount: 14000,
+            paidAmount: 28000,
+            paymentMethod: 'Card',
+            status: 'Completed',
+            createdAt: isoOffset(-7),
+            payments: [
+              {
+                txnId: 'TXN-9003',
+                amount: 28000,
+                method: 'Card',
+                date: dPast,
+              },
+            ],
+          },
+        ],
+      };
+    }
+
+    let appState = loadAppState();
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seeded = buildSeedState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+          return seeded;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.halls) || !Array.isArray(parsed.customers) || !Array.isArray(parsed.bookings)) {
+          return buildSeedState();
+        }
+        return parsed;
+      } catch (err) {
+        console.error('State load error:', err);
+        return buildSeedState();
+      }
+    }
+
+    function persistAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('State save error:', err);
+      }
+    }
+
+    function resetApplicationData() {
+      appState = buildSeedState();
+      persistAppState();
+      showToast('Demo data reset with fresh Hall IDs and single-slot bookings.', 'info');
+      renderFullApp();
+    }
+
+    function showToast(message, tone = 'success') {
+      const stack = document.getElementById('toastStack');
+      const item = document.createElement('div');
+      const toneClass =
+        tone === 'error'
+          ? 'bg-rose-950 text-white border-l-4 border-rose-400'
+          : tone === 'info'
+          ? 'bg-forest-900 text-white border-l-4 border-brass-200'
+          : 'bg-[#18221E] text-white border-l-4 border-emerald-400';
+      item.className = `pointer-events-auto rounded-xl px-4 py-3 shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${toneClass}`;
+      item.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/75 hover:text-white font-bold">✕</button>
+      `;
+      stack.appendChild(item);
+      setTimeout(() => {
+        if (item.parentElement) item.remove();
+      }, 4200);
+    }
+
+    function openModalById(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModalById(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function getHall(hallId) {
+      return appState.halls.find((h) => h.id === hallId) || null;
+    }
+
+    function getCustomer(customerId) {
+      return appState.customers.find((c) => c.id === customerId) || appState.customers[0] || null;
+    }
+
+    function getSlot(slotId) {
+      return SLOTS.find((s) => s.id === slotId) || SLOTS[0];
+    }
+
+    function getSlotRate(hall, slotId) {
+      const slot = getSlot(slotId);
+      return Math.round(Number(hall[slot.rateKey]) || 0);
+    }
+
+    function findSlotConflict(hallId, dateStr, slotId, ignoreBookingId = null) {
+      if (!hallId || !dateStr || !slotId) return null;
+      return (
+        appState.bookings.find((b) => {
+          if (ignoreBookingId && b.id === ignoreBookingId) return false;
+          if (b.status === 'Cancelled') return false;
+          if (b.hallId !== hallId || b.date !== dateStr) return false;
+          if (b.slotId === slotId) return true;
+          if (b.slotId === 'FULL_DAY' || slotId === 'FULL_DAY') return true;
+          return false;
+        }) || null
+      );
+    }
+
+    function selectCustomerRole() {
+      appState.perspective = 'customer';
+      persistAppState();
+      renderFullApp();
+    }
+
+    function selectAdminRole() {
+      if (appState.isAdminAuthenticated) {
+        appState.perspective = 'admin';
+        persistAppState();
+        renderFullApp();
+        return;
+      }
+      appState.perspective = 'customer';
+      persistAppState();
+      renderFullApp();
+      openAdminLoginModal();
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById('adminLoginErrorMsg').classList.add('hidden');
+      document.getElementById('adminLoginErrorMsg').textContent = '';
+      if (!document.getElementById('adminUserIdInput').value) {
+        document.getElementById('adminUserIdInput').value = ADMIN_CREDENTIALS.userId;
+      }
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminPasswordInput').type = 'password';
+      document.getElementById('toggleAdminPwdBtn').textContent = 'Show';
+      openModalById('adminLoginModal');
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 50);
+    }
+
+    function closeAdminLoginModal() {
+      closeModalById('adminLoginModal');
+      if (!appState.isAdminAuthenticated) {
+        appState.perspective = 'customer';
+        persistAppState();
+        renderFullApp();
+      }
+    }
+
+    function fillDemoAdminCredentials() {
+      document.getElementById('adminUserIdInput').value = ADMIN_CREDENTIALS.userId;
+      document.getElementById('adminPasswordInput').value = ADMIN_CREDENTIALS.password;
+      document.getElementById('adminLoginErrorMsg').classList.add('hidden');
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const input = document.getElementById('adminPasswordInput');
+      const btn = document.getElementById('toggleAdminPwdBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function submitAdminLogin(event) {
+      event.preventDefault();
+      const enteredUserId = document.getElementById('adminUserIdInput').value.trim();
+      const enteredPassword = document.getElementById('adminPasswordInput').value;
+      const errBox = document.getElementById('adminLoginErrorMsg');
+
+      if (!enteredUserId || !enteredPassword) {
+        errBox.textContent = 'Please enter both Admin User ID and Password.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (
+        enteredUserId.toLowerCase() !== ADMIN_CREDENTIALS.userId.toLowerCase() ||
+        enteredPassword !== ADMIN_CREDENTIALS.password
+      ) {
+        errBox.textContent = 'Invalid User ID or Password. Use Demo Credentials or click "Fill Demo Credentials".';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      appState.isAdminAuthenticated = true;
+      appState.adminUserId = ADMIN_CREDENTIALS.userId;
+      appState.perspective = 'admin';
+      persistAppState();
+
+      errBox.classList.add('hidden');
+      closeModalById('adminLoginModal');
+      showToast('Signed in to Admin Console.', 'success');
+      renderFullApp();
+    }
+
+    function signOutAdmin() {
+      appState.isAdminAuthenticated = false;
+      appState.adminUserId = '';
+      appState.perspective = 'customer';
+      persistAppState();
+      showToast('Signed out of Admin session.', 'info');
+      renderFullApp();
+    }
+
+    function renderHeaderBar() {
+      const custBtn = document.getElementById('roleBtnCustomer');
+      const adminBtn = document.getElementById('roleBtnAdmin');
+      const lockBadge = document.getElementById('adminLockIndicator');
+      const sessionBox = document.getElementById('adminActiveSessionBox');
+      const sessionIdEl = document.getElementById('adminSignedInIdText');
+
+      const showingAdmin = appState.perspective === 'admin' && appState.isAdminAuthenticated;
+
+      if (showingAdmin) {
+        adminBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-forest text-white shadow-2xs';
+        custBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-[#5B6862] hover:text-[#18221E]';
+        lockBadge.textContent = '🔓';
+        sessionBox.classList.remove('hidden');
+        sessionBox.classList.add('flex');
+        sessionIdEl.textContent = appState.adminUserId || ADMIN_CREDENTIALS.userId;
+      } else {
+        custBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-terracotta-700 shadow-2xs';
+        adminBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-[#5B6862] hover:text-[#18221E]';
+        lockBadge.textContent = appState.isAdminAuthenticated ? '🔓' : '🔒';
+        sessionBox.classList.add('hidden');
+        sessionBox.classList.remove('flex');
+      }
+
+      const activeCust = getCustomer(appState.activeCustomerId);
+      document.getElementById('headerCustomerName').textContent = activeCust ? activeCust.name : 'Customer';
+    }
+
+    function renderFullApp() {
+      renderHeaderBar();
+      const custSec = document.getElementById('customerSection');
+      const adminSec = document.getElementById('adminSection');
+
+      if (appState.perspective === 'admin' && appState.isAdminAuthenticated) {
+        custSec.classList.add('hidden');
+        adminSec.classList.remove('hidden');
+        renderAdminConsole();
+      } else {
+        appState.perspective = 'customer';
+        custSec.classList.remove('hidden');
+        adminSec.classList.add('hidden');
+        renderCustomerConsole();
+      }
+    }
+
+    function switchCustomerSubTab(tab) {
+      appState.customerSubTab = tab;
+      persistAppState();
+      renderCustomerConsole();
+    }
+
+    function renderCustomerConsole() {
+      const browseBtn = document.getElementById('custSubTabBrowse');
+      const bookingsBtn = document.getElementById('custSubTabBookings');
+      const browseView = document.getElementById('customerBrowseView');
+      const bookingsView = document.getElementById('customerBookingsView');
+
+      const activeCust = getCustomer(appState.activeCustomerId);
+      const countForCust = appState.bookings.filter((b) => activeCust && b.customerId === activeCust.id).length;
+      document.getElementById('customerBookingCountPill').textContent = countForCust;
+
+      if (appState.customerSubTab === 'bookings') {
+        bookingsBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-terracotta text-white shadow-2xs';
+        browseBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-[#5B6862] hover:text-[#18221E]';
+        browseView.classList.add('hidden');
+        bookingsView.classList.remove('hidden');
+        renderCustomerBookingsList();
+      } else {
+        browseBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-terracotta text-white shadow-2xs';
+        bookingsBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-[#5B6862] hover:text-[#18221E]';
+        browseView.classList.remove('hidden');
+        bookingsView.classList.add('hidden');
+        renderQuickDateButtons();
+        renderCustomerHallsList();
+        renderBookingPanel();
+      }
+    }
+
+    function renderQuickDateButtons() {
+      const presets = [
+        { label: 'Today', iso: isoOffset(0) },
+        { label: 'Tomorrow', iso: isoOffset(1) },
+        { label: 'This Weekend', iso: upcomingWeekendIso() },
+      ];
+      const container = document.getElementById('quickDateButtons');
+      container.innerHTML = presets
+        .map((p) => {
+          const active = appState.selectedDate === p.iso;
+          return `<button type="button" onclick="chooseQuickDate('${p.iso}')" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${
+            active
+              ? 'bg-forest text-white border-forest'
+              : 'bg-linen text-[#2C3833] border-[#DDD8CE] hover:border-forest'
+          }">${p.label}</button>`;
+        })
+        .join('');
+    }
+
+    function chooseQuickDate(isoStr) {
+      appState.selectedDate = isoStr;
+      document.getElementById('bookingEventDate').value = isoStr;
+      persistAppState();
+      renderQuickDateButtons();
+      refreshSlotMatrixAndCalculator();
+      if (document.getElementById('custAvailFilter').value === 'OPEN_ON_DATE') {
+        renderCustomerHallsList();
+      }
+    }
+
+    function onBookingDateChanged() {
+      appState.selectedDate = document.getElementById('bookingEventDate').value || isoOffset(0);
+      persistAppState();
+      renderQuickDateButtons();
+      refreshSlotMatrixAndCalculator();
+      if (document.getElementById('custAvailFilter').value === 'OPEN_ON_DATE') {
+        renderCustomerHallsList();
+      }
+    }
+
+    function resetCustomerFilters() {
+      document.getElementById('custSearchInput').value = '';
+      document.getElementById('custAvailFilter').value = 'ALL';
+      document.getElementById('custCapFilter').value = '0';
+      document.getElementById('custBudgetFilter').value = '99999999';
+      document.getElementById('custSortFilter').value = 'featured';
+      renderCustomerHallsList();
+    }
+
+    function renderCustomerHallsList() {
+      const query = (document.getElementById('custSearchInput')?.value || '').trim().toLowerCase();
+      const availMode = document.getElementById('custAvailFilter')?.value || 'ALL';
+      const minCap = Number(document.getElementById('custCapFilter')?.value || 0);
+      const maxFullDay = Number(document.getElementById('custBudgetFilter')?.value || 99999999);
+      const sortMode = document.getElementById('custSortFilter')?.value || 'featured';
+      const dateStr = appState.selectedDate || isoOffset(0);
+
+      let list = appState.halls.filter((h) => {
+        if (h.status !== 'Active') return false;
+        if (h.capacity < minCap) return false;
+        if (h.fullDayRate > maxFullDay) return false;
+        if (availMode === 'OPEN_ON_DATE') {
+          const openCount = SLOTS.filter((s) => !findSlotConflict(h.id, dateStr, s.id)).length;
+          if (openCount === 0) return false;
+        }
+        if (query) {
+          const hay = `${h.id} ${h.name} ${h.locality} ${(h.amenities || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'price_asc') list.sort((a, b) => a.fullDayRate - b.fullDayRate);
+      else if (sortMode === 'price_desc') list.sort((a, b) => b.fullDayRate - a.fullDayRate);
+      else if (sortMode === 'cap_desc') list.sort((a, b) => b.capacity - a.capacity);
+
+      document.getElementById('hallMatchCountLabel').textContent = `${list.length} ${list.length === 1 ? 'hall' : 'halls'}`;
+
+      if (!list.some((h) => h.id === appState.selectedHallId)) {
+        appState.selectedHallId = list[0] ? list[0].id : null;
+      }
+
+      const container = document.getElementById('customerHallsContainer');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-[#E3DFD7] p-8 text-center">
+            <p class="font-display font-bold text-forest-900">No active halls match your filters</p>
+            <p class="text-xs text-[#5B6862] mt-1">Try clearing filters or choosing another single date.</p>
+            <button type="button" onclick="resetCustomerFilters()" class="mt-4 px-4 py-2 rounded-xl bg-forest text-white text-xs font-semibold">Reset Filters</button>
+          </div>
+        `;
+        renderBookingPanel();
+        return;
+      }
+
+      container.innerHTML = list
+        .map((hall) => {
+          const isSelected = hall.id === appState.selectedHallId;
+          const slotBadges = SLOTS.map((s) => {
+            const busy = Boolean(findSlotConflict(hall.id, dateStr, s.id));
+            return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+              busy
+                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                : 'bg-forest-50 text-forest border-forest-200'
+            }">${escapeHtml(s.label)}: ${busy ? 'Booked' : 'Available'}</span>`;
+          }).join('');
+
+          return `
+            <div
+              onclick="selectHallCard('${hall.id}')"
+              class="cursor-pointer rounded-2xl p-5 transition border ${
+                isSelected
+                  ? 'bg-white border-forest ring-2 ring-forest/20 shadow-card'
+                  : 'bg-white border-[#E3DFD7] hover:border-forest-200 shadow-soft'
+              }"
+            >
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-forest-900 text-white">${escapeHtml(hall.id)}</span>
+                    <h3 class="text-lg font-display font-bold text-forest-900">${escapeHtml(hall.name)}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-forest-50 text-forest border border-forest-200">Active</span>
+                    ${isSelected ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-terracotta-100 text-terracotta-700">Selected</span>' : ''}
+                  </div>
+                  <p class="text-xs text-[#5B6862] mt-1">📍 ${escapeHtml(hall.locality)} • 👥 Up to <strong class="tabular-nums">${hall.capacity}</strong> guests</p>
+                </div>
+                <div class="sm:text-right shrink-0 tabular-nums">
+                  <span class="text-xs text-[#6B7771] block">Refundable Deposit</span>
+                  <strong class="font-mono text-sm font-bold text-forest">${formatRupees(hall.securityDeposit)}</strong>
+                </div>
+              </div>
+
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+                ${SLOTS.map((s) => {
+                  const rate = getSlotRate(hall, s.id);
+                  const conflict = findSlotConflict(hall.id, dateStr, s.id);
+                  const selectable = !conflict;
+                  return `
+                    <button
+                      type="button"
+                      ${selectable ? `onclick="event.stopPropagation(); selectHallAndSlot('${hall.id}', '${s.id}')"` : 'disabled'}
+                      class="p-2.5 rounded-xl border text-left transition ${
+                        !selectable
+                          ? 'bg-rose-50/70 border-rose-200/80 text-rose-700 cursor-not-allowed'
+                          : isSelected && appState.selectedSlotId === s.id
+                          ? 'bg-forest-50 border-forest text-forest-900'
+                          : 'bg-linen/70 hover:bg-white border-[#E3DFD7] text-[#18221E]'
+                      }"
+                    >
+                      <div class="font-bold text-[11px]">${escapeHtml(s.label)}</div>
+                      <div class="text-[10px] opacity-75 font-mono">${escapeHtml(s.windowText)}</div>
+                      <div class="font-mono font-bold mt-1">${formatRupees(rate)}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${(hall.amenities || [])
+                  .map((am) => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-linen text-[#2C3833] border border-[#E3DFD7]">${escapeHtml(am)}</span>`)
+                  .join('')}
+              </div>
+
+              <div class="mt-3.5 pt-3 border-t border-[#EFECE6]">
+                <p class="text-[11px] font-semibold text-[#6B7771] mb-1.5 tabular-nums">Live slot status on ${formatDateShort(dateStr)}:</p>
+                <div class="flex flex-wrap gap-1.5">${slotBadges}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      renderBookingPanel();
+    }
+
+    function selectHallCard(hallId) {
+      appState.selectedHallId = hallId;
+      persistAppState();
+      renderCustomerHallsList();
+    }
+
+    function selectHallAndSlot(hallId, slotId) {
+      appState.selectedHallId = hallId;
+      appState.selectedSlotId = slotId;
+      persistAppState();
+      renderCustomerHallsList();
+      if (window.innerWidth < 1024) {
+        document.getElementById('bookingDrawerPanel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function renderBookingPanel() {
+      const hall = getHall(appState.selectedHallId);
+      const cust = getCustomer(appState.activeCustomerId);
+      const dateInput = document.getElementById('bookingEventDate');
+
+      if (!appState.selectedDate) appState.selectedDate = isoOffset(0);
+      dateInput.value = appState.selectedDate;
+      dateInput.min = isoOffset(0);
+
+      document.getElementById('panelCustomerName').textContent = cust ? cust.name : 'Customer';
+      document.getElementById('panelCustomerPhone').textContent = cust ? `(${cust.phone})` : '';
+
+      const submitBtn = document.getElementById('btnConfirmBooking');
+      if (!hall || hall.status !== 'Active') {
+        document.getElementById('panelHallIdBadge').textContent = 'NO HALL';
+        document.getElementById('panelHallTitle').textContent = 'No Active Hall Selected';
+        document.getElementById('panelHallSubtitle').textContent = 'Select an active hall to calculate booking';
+        document.getElementById('panelDepositBadge').textContent = '₹0 Deposit';
+        document.getElementById('slotOptionsGrid').innerHTML = '';
+        submitBtn.disabled = true;
+        return;
+      }
+
+      document.getElementById('panelHallIdBadge').textContent = hall.id;
+      document.getElementById('panelHallTitle').textContent = hall.name;
+      document.getElementById('panelHallSubtitle').textContent = `${hall.locality} • Capacity ${hall.capacity}`;
+      document.getElementById('panelDepositBadge').textContent = `${formatRupees(hall.securityDeposit)} Deposit`;
+
+      updateGuestCapacityWarning();
+      refreshSlotMatrixAndCalculator();
+    }
+
+    function updateGuestCapacityWarning() {
+      const hall = getHall(appState.selectedHallId);
+      const guests = Number(document.getElementById('bookingGuestCount')?.value || 0);
+      const alertEl = document.getElementById('guestCapacityAlert');
+      if (!hall || !alertEl) return;
+      if (guests > hall.capacity) {
+        alertEl.textContent = `Guest count (${guests}) exceeds ${hall.name} (${hall.id}) capacity of ${hall.capacity}.`;
+        alertEl.classList.remove('hidden');
+      } else {
+        alertEl.classList.add('hidden');
+      }
+    }
+
+    function refreshSlotMatrixAndCalculator() {
+      const hall = getHall(appState.selectedHallId);
+      const dateStr = document.getElementById('bookingEventDate')?.value || appState.selectedDate;
+      appState.selectedDate = dateStr;
+      renderQuickDateButtons();
+
+      const grid = document.getElementById('slotOptionsGrid');
+      const conflictAlert = document.getElementById('slotConflictAlert');
+      const submitBtn = document.getElementById('btnConfirmBooking');
+      if (!hall || !dateStr) return;
+
+      const entries = SLOTS.map((slot) => ({
+        slot,
+        conflict: findSlotConflict(hall.id, dateStr, slot.id),
+      }));
+
+      const activeSlotEntry = entries.find((e) => e.slot.id === appState.selectedSlotId);
+      if (!activeSlotEntry || activeSlotEntry.conflict) {
+        const firstAvailable = entries.find((e) => !e.conflict);
+        appState.selectedSlotId = firstAvailable ? firstAvailable.slot.id : null;
+      }
+
+      grid.innerHTML = entries
+        .map(({ slot, conflict }) => {
+          const rate = getSlotRate(hall, slot.id);
+          if (conflict) {
+            const blockerSlot = getSlot(conflict.slotId);
+            const reason =
+              conflict.slotId === 'FULL_DAY' && slot.id !== 'FULL_DAY'
+                ? `Blocked by Full Day (${conflict.id})`
+                : conflict.slotId !== 'FULL_DAY' && slot.id === 'FULL_DAY'
+                ? `Blocked by ${blockerSlot.label} (${conflict.id})`
+                : `Booked (${conflict.id})`;
+            return `
+              <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/80 text-rose-900 cursor-not-allowed">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold">${escapeHtml(slot.label)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-200 text-rose-900">Booked</span>
+                </div>
+                <p class="text-[11px] font-mono text-rose-700 mt-0.5">${escapeHtml(slot.windowText)}</p>
+                <p class="text-[11px] font-semibold text-rose-800 mt-1 truncate">${escapeHtml(reason)}</p>
+              </div>
+            `;
+          }
+
+          const selected = appState.selectedSlotId === slot.id;
+          return `
+            <button
+              type="button"
+              onclick="chooseSlot('${slot.id}')"
+              class="p-3 rounded-xl border text-left transition ${
+                selected
+                  ? 'border-forest bg-forest-50 ring-2 ring-forest/20'
+                  : 'border-[#DDD8CE] bg-white hover:border-forest'
+              }"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-[#18221E]">${escapeHtml(slot.label)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-forest-100 text-forest">Available</span>
+              </div>
+              <p class="text-[11px] font-mono text-[#6B7771] mt-0.5">${escapeHtml(slot.windowText)}</p>
+              <p class="text-xs font-mono font-bold text-forest-900 mt-1">${formatRupees(rate)}</p>
+            </button>
+          `;
+        })
+        .join('');
+
+      if (!appState.selectedSlotId) {
+        conflictAlert.textContent = `All slots are booked or blocked on ${formatDateShort(dateStr)} for ${hall.id} (${hall.name}).`;
+        conflictAlert.classList.remove('hidden');
+        document.getElementById('sumSlotTariff').textContent = '₹0';
+        document.getElementById('sumSecurityDeposit').textContent = '₹0';
+        document.getElementById('sumTotalPayable').textContent = '₹0';
+        document.getElementById('sumAdvanceAmount').textContent = '₹0';
+        document.getElementById('sumBalanceDue').textContent = '₹0';
+        submitBtn.disabled = true;
+        return;
+      }
+
+      conflictAlert.classList.add('hidden');
+      const advPct = Number(document.getElementById('bookingAdvancePct')?.value || 50);
+      const slotTariff = getSlotRate(hall, appState.selectedSlotId);
+      const securityDeposit = Math.round(Number(hall.securityDeposit) || 0);
+      const totalPayable = slotTariff + securityDeposit;
+      const advanceAmount = Math.round((totalPayable * advPct) / 100);
+      const balanceDue = Math.max(0, totalPayable - advanceAmount);
+
+      document.getElementById('sumSlotTariff').textContent = formatRupees(slotTariff);
+      document.getElementById('sumSecurityDeposit').textContent = formatRupees(securityDeposit);
+      document.getElementById('sumTotalPayable').textContent = formatRupees(totalPayable);
+      document.getElementById('sumAdvancePctLabel').textContent = advPct;
+      document.getElementById('sumAdvanceAmount').textContent = formatRupees(advanceAmount);
+      document.getElementById('sumBalanceDue').textContent = formatRupees(balanceDue);
+      submitBtn.disabled = false;
+      persistAppState();
+    }
+
+    function chooseSlot(slotId) {
+      appState.selectedSlotId = slotId;
+      refreshSlotMatrixAndCalculator();
+    }
+
+    function submitHallBooking(event) {
+      event.preventDefault();
+      try {
+        const hall = getHall(appState.selectedHallId);
+        const cust = getCustomer(appState.activeCustomerId);
+        const dateStr = document.getElementById('bookingEventDate').value;
+        const slotId = appState.selectedSlotId;
+
+        if (!hall || hall.status !== 'Active') {
+          showToast('Selected hall is not active for booking.', 'error');
+          return;
+        }
+        if (!cust) {
+          showToast('Please select or register a customer profile first.', 'error');
+          return;
+        }
+        if (!dateStr || !slotId) {
+          showToast('Please choose a single event date and one open slot.', 'error');
+          return;
+        }
+
+        const conflict = findSlotConflict(hall.id, dateStr, slotId);
+        if (conflict) {
+          showToast(`Double-booking prevented: ${hall.id} on ${dateStr} conflicts with ${conflict.id}.`, 'error');
+          refreshSlotMatrixAndCalculator();
+          return;
+        }
+
+        const eventType = document.getElementById('bookingEventType').value;
+        const guests = Math.max(1, Number(document.getElementById('bookingGuestCount').value || 50));
+        const advPct = Number(document.getElementById('bookingAdvancePct').value || 50);
+        const method = document.getElementById('bookingPaymentMethod').value;
+
+        const slotTariff = getSlotRate(hall, slotId);
+        const securityDeposit = Math.round(Number(hall.securityDeposit) || 0);
+        const totalAmount = slotTariff + securityDeposit;
+        const advanceAmount = Math.round((totalAmount * advPct) / 100);
+        const paidAmount = advanceAmount;
+
+        const randomNum = Math.floor(2000 + Math.random() * 8000);
+        const bookingId = 'BK-' + randomNum;
+        const receiptId = 'RCP-' + randomNum;
+        const payments =
+          paidAmount > 0
+            ? [
+                {
+                  txnId: 'TXN-' + Math.floor(10000 + Math.random() * 90000),
+                  amount: paidAmount,
+                  method,
+                  date: isoOffset(0),
+                },
+              ]
+            : [];
+
+        const record = {
+          id: bookingId,
+          receiptId,
+          hallId: hall.id,
+          customerId: cust.id,
+          date: dateStr,
+          slotId,
+          eventType,
+          guests,
+          slotTariff,
+          securityDeposit,
+          totalAmount,
+          advanceAmount,
+          paidAmount,
+          paymentMethod: method,
+          status: 'Confirmed',
+          createdAt: isoOffset(0),
+          payments,
+        };
+
+        appState.bookings.unshift(record);
+        persistAppState();
+        showToast(`Single-event booking ${bookingId} confirmed for ${hall.id}!`, 'success');
+        renderCustomerConsole();
+        openBookingConfirmationModal(bookingId);
+      } catch (err) {
+        console.error('Booking error:', err);
+        showToast('Unable to complete booking.', 'error');
+      }
+    }
+
+    function openBookingConfirmationModal(bookingId) {
+      const booking = appState.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+      const hall = getHall(booking.hallId);
+      const cust = getCustomer(booking.customerId);
+      const slot = getSlot(booking.slotId);
+      const remaining = booking.status === 'Cancelled' ? 0 : Math.max(0, booking.totalAmount - booking.paidAmount);
+
+      document.getElementById('bookingConfirmationBody').innerHTML = `
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Confirmation Status: ${escapeHtml(booking.status)}</span>
+            <p class="font-mono text-xs text-emerald-900 mt-0.5">Booking ID: <strong>${escapeHtml(booking.id)}</strong> • Receipt ID: <strong>${escapeHtml(booking.receiptId)}</strong></p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white">Single Event</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-linen border border-[#E3DFD7] p-4 text-xs">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#6B7771]">Hall &amp; Hall ID</p>
+            <p class="font-mono font-bold text-forest-900 mt-1">${escapeHtml(hall ? hall.id : booking.hallId)}</p>
+            <p class="font-bold text-sm text-[#18221E]">${escapeHtml(hall ? hall.name : 'Community Hall')}</p>
+            <p class="text-[#5B6862]">${escapeHtml(hall ? hall.locality : '')}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#6B7771]">Customer Details</p>
+            <p class="font-bold text-sm text-[#18221E] mt-1">${escapeHtml(cust ? cust.name : 'Customer')}</p>
+            <p class="font-mono text-[#5B6862]">${escapeHtml(cust ? cust.phone : '')}</p>
+            <p class="text-[#5B6862] truncate">${escapeHtml(cust ? cust.email : '')}</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#E3DFD7] p-4 space-y-2 text-xs tabular-nums">
+          <div class="flex justify-between">
+            <span class="text-[#6B7771]">Single Event Date</span>
+            <span class="font-mono font-bold text-[#18221E]">${formatDateShort(booking.date)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#6B7771]">Reserved Slot</span>
+            <span class="font-mono font-bold text-forest-900">${escapeHtml(slot.label)} (${escapeHtml(slot.windowText)})</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#6B7771]">Event Purpose &amp; Guests</span>
+            <span class="font-semibold text-[#18221E]">${escapeHtml(booking.eventType)} • ${booking.guests} guests</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#6B7771]">Booking Scope</span>
+            <span class="font-semibold text-brass-800">Single-date, single-slot only (no durable booking)</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-linen border border-[#E0DBD0] p-4 space-y-1.5 text-sm tabular-nums">
+          <div class="flex justify-between">
+            <span class="text-[#5B6862]">Event Tariff</span>
+            <span class="font-mono font-semibold">${formatRupees(booking.slotTariff)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#5B6862]">Refundable Security Deposit</span>
+            <span class="font-mono font-semibold text-forest">${formatRupees(booking.securityDeposit)}</span>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-[#E0DBD0]">
+            <span class="font-bold">Total Payable</span>
+            <span class="font-mono font-extrabold text-forest-900">${formatRupees(booking.totalAmount)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#5B6862]">Advance Paid (${escapeHtml(booking.paymentMethod)})</span>
+            <span class="font-mono font-bold text-emerald-700">${formatRupees(booking.paidAmount)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#5B6862]">Remaining Balance</span>
+            <span class="font-mono font-bold text-brass-800">${formatRupees(remaining)}</span>
+          </div>
+        </div>
+      `;
+
+      const receiptBtn = document.getElementById('confViewReceiptBtn');
+      receiptBtn.onclick = () => {
+        closeModalById('bookingConfirmationModal');
+        openReceiptModal(booking.id);
+      };
+
+      openModalById('bookingConfirmationModal');
+    }
+    function renderCustomerBookingsList() {
+      const cust = getCustomer(appState.activeCustomerId);
+      const showAll = document.getElementById('custShowAllProfilesToggle')?.checked || false;
+      const statusFilter = document.getElementById('custBookingStatusFilter')?.value || 'ALL';
+      const scopeLabel = document.getElementById('custBookingsScopeLabel');
+
+      scopeLabel.textContent = showAll
+        ? 'Showing reservations across all registered customer profiles'
+        : `Showing reservations for ${cust ? cust.name : 'selected customer'}`;
+
+      const rows = appState.bookings.filter((b) => {
+        if (!showAll && cust && b.customerId !== cust.id) return false;
+        if (statusFilter !== 'ALL' && b.status !== statusFilter) return false;
+        return true;
+      });
+
+      const container = document.getElementById('customerBookingsList');
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="rounded-xl bg-linen border border-[#E3DFD7] p-8 text-center text-sm text-[#5B6862]">No bookings found for this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = rows
+        .map((b) => {
+          const hall = getHall(b.hallId);
+          const owner = getCustomer(b.customerId);
+          const slot = getSlot(b.slotId);
+          const remaining = b.status === 'Cancelled' ? 0 : Math.max(0, b.totalAmount - b.paidAmount);
+          const canPay = b.status !== 'Cancelled' && remaining > 0;
+          const canCancel = b.status === 'Pending' || b.status === 'Confirmed';
+
+          return `
+            <div class="rounded-2xl border border-[#E3DFD7] bg-linen/50 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-white border border-[#DDD8CE] text-forest-900">${escapeHtml(b.id)}</span>
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-forest-900 text-white">${escapeHtml(b.hallId)}</span>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-forest-900">${escapeHtml(hall ? hall.name : b.hallId)}</h3>
+                    ${statusBadgeHtml(b.status)}
+                  </div>
+                  <p class="text-xs text-[#5B6862] mt-1 tabular-nums">
+                    📅 <strong>${formatDateShort(b.date)}</strong> • 🕒 ${escapeHtml(slot.label)} (${escapeHtml(slot.windowText)}) • ${escapeHtml(b.eventType)} • ${b.guests} guests
+                    ${showAll && owner ? ` • <strong>${escapeHtml(owner.name)}</strong>` : ''}
+                  </p>
+                </div>
+                <div class="text-left sm:text-right font-mono text-xs tabular-nums">
+                  <div class="text-[#6B7771]">Receipt: <strong>${escapeHtml(b.receiptId)}</strong></div>
+                  <div class="text-sm font-extrabold text-forest-900 mt-0.5">Total: ${formatRupees(b.totalAmount)}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 rounded-xl bg-white border border-[#E3DFD7] p-3 text-xs tabular-nums">
+                <div><span class="text-[#6B7771] block">Tariff + Deposit</span><strong class="font-mono">${formatRupees(b.slotTariff)} + ${formatRupees(b.securityDeposit)}</strong></div>
+                <div><span class="text-[#6B7771] block">Paid</span><strong class="font-mono text-emerald-700">${formatRupees(b.paidAmount)}</strong></div>
+                <div><span class="text-[#6B7771] block">Remaining Due</span><strong class="font-mono text-brass-800">${formatRupees(remaining)}</strong></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="openBookingConfirmationModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F0EDE6] text-[#2C3833] border border-[#DDD8CE] text-xs font-semibold">
+                  Confirmation Details
+                </button>
+                <button type="button" onclick="openReceiptModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-forest-700 text-white text-xs font-semibold">
+                  View / Print Receipt
+                </button>
+                ${
+                  canPay
+                    ? `<button type="button" onclick="openPaymentModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Pay Remaining Balance</button>`
+                    : ''
+                }
+                ${
+                  canCancel
+                    ? `<button type="button" onclick="cancelBookingById('${b.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">Cancel Booking</button>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function statusBadgeHtml(status) {
+      const map = {
+        Confirmed: 'bg-forest-50 text-forest border-forest-200',
+        Pending: 'bg-brass-50 text-brass-800 border-brass-200',
+        Completed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        Cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${map[status] || 'bg-linen text-[#2C3833] border-[#DDD8CE]'}">${escapeHtml(status)}</span>`;
+    }
+
+    function cancelBookingById(bookingId) {
+      const booking = appState.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+      booking.status = 'Cancelled';
+      persistAppState();
+      showToast(`Booking ${booking.id} cancelled; slot on ${booking.date} is now open.`, 'info');
+      renderFullApp();
+    }
+
+    // ==================== CUSTOMER PROFILE MODAL ====================
+    function openCustomerModal(focusRegistration = false) {
+      const cardsEl = document.getElementById('existingCustomerCards');
+      cardsEl.innerHTML = appState.customers
+        .map((c) => {
+          const active = c.id === appState.activeCustomerId;
+          return `
+            <button
+              type="button"
+              onclick="selectCustomerProfile('${c.id}')"
+              class="p-3 rounded-xl border text-left transition ${
+                active ? 'border-forest bg-forest-50 ring-2 ring-forest/20' : 'border-[#DDD8CE] bg-white hover:border-forest'
+              }"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-sm text-forest-900">${escapeHtml(c.name)}</span>
+                <span class="font-mono text-[11px] text-[#6B7771]">${escapeHtml(c.id)}</span>
+              </div>
+              <p class="text-xs font-mono text-[#5B6862] mt-0.5">${escapeHtml(c.phone)}</p>
+              <p class="text-[11px] text-[#6B7771] truncate mt-0.5">${escapeHtml(c.address)}</p>
+            </button>
+          `;
+        })
+        .join('');
+
+      openModalById('customerProfileModal');
+      if (focusRegistration) {
+        setTimeout(() => document.getElementById('newCustName').focus(), 50);
+      }
+    }
+
+    function selectCustomerProfile(customerId) {
+      appState.activeCustomerId = customerId;
+      persistAppState();
+      closeModalById('customerProfileModal');
+      showToast('Active customer profile switched.', 'success');
+      renderFullApp();
+    }
+
+    function submitNewCustomerRegistration(event) {
+      event.preventDefault();
+      const name = document.getElementById('newCustName').value.trim();
+      const phone = document.getElementById('newCustPhone').value.trim();
+      const email = document.getElementById('newCustEmail').value.trim();
+      const address = document.getElementById('newCustAddress').value.trim();
+      if (!name || !phone || !email || !address) return;
+
+      const newCustomer = {
+        id: 'C-' + Math.floor(110 + Math.random() * 880),
+        name,
+        phone,
+        email,
+        address,
+      };
+      appState.customers.push(newCustomer);
+      appState.activeCustomerId = newCustomer.id;
+      persistAppState();
+
+      document.getElementById('registerCustomerForm').reset();
+      closeModalById('customerProfileModal');
+      showToast(`Registered and selected ${name}.`, 'success');
+      renderFullApp();
+    }
+
+    // ==================== ADMIN CONSOLE ====================
+    function switchAdminSubTab(tab) {
+      appState.adminSubTab = tab;
+      persistAppState();
+      renderAdminConsole();
+    }
+
+    function setAdminQuickFilter(filterKey) {
+      appState.adminQuickFilter = filterKey;
+      persistAppState();
+      renderAdminQuickFilterButtons();
+      renderAdminBookingsList();
+    }
+
+    function renderAdminQuickFilterButtons() {
+      const keys = ['ALL', 'NEXT_7_DAYS', 'BALANCE_DUE', 'PENDING_APPROVAL'];
+      keys.forEach((k) => {
+        const btn = document.getElementById('qFilter_' + k);
+        if (!btn) return;
+        const active = appState.adminQuickFilter === k;
+        btn.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+          active
+            ? 'bg-forest text-white border-forest'
+            : 'bg-white text-[#2C3833] border-[#DDD8CE] hover:border-forest'
+        }`;
+      });
+    }
+
+    function renderAdminConsole() {
+      const tabBookingsBtn = document.getElementById('adminTabBookings');
+      const tabHallsBtn = document.getElementById('adminTabHalls');
+      const tabLedgerBtn = document.getElementById('adminTabLedger');
+
+      const activeTabClass = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-forest text-white shadow-2xs';
+      const idleTabClass = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-[#5B6862] hover:text-[#18221E]';
+
+      tabBookingsBtn.className = appState.adminSubTab === 'bookings' ? activeTabClass : idleTabClass;
+      tabHallsBtn.className = appState.adminSubTab === 'halls' ? activeTabClass : idleTabClass;
+      tabLedgerBtn.className = appState.adminSubTab === 'ledger' ? activeTabClass : idleTabClass;
+
+      document.getElementById('adminBookingsView').classList.toggle('hidden', appState.adminSubTab !== 'bookings');
+      document.getElementById('adminHallsView').classList.toggle('hidden', appState.adminSubTab !== 'halls');
+      document.getElementById('adminLedgerView').classList.toggle('hidden', appState.adminSubTab !== 'ledger');
+
+      renderAdminKpis();
+      renderAdminQuickFilterButtons();
+
+      if (appState.adminSubTab === 'bookings') renderAdminBookingsList();
+      else if (appState.adminSubTab === 'halls') renderAdminHallsGrid();
+      else if (appState.adminSubTab === 'ledger') {
+        renderAdminCustomersTable();
+        renderAdminPaymentsLedgerTable();
+      }
+    }
+
+    function renderAdminKpis() {
+      const totalHalls = appState.halls.length;
+      const activeHalls = appState.halls.filter((h) => h.status === 'Active').length;
+      const maintHalls = totalHalls - activeHalls;
+
+      const activeBookings = appState.bookings.filter((b) => b.status === 'Pending' || b.status === 'Confirmed').length;
+      const pendingCount = appState.bookings.filter((b) => b.status === 'Pending').length;
+
+      let collected = 0;
+      let pendingBalance = 0;
+
+      appState.bookings.forEach((b) => {
+        collected += Number(b.paidAmount) || 0;
+        if (b.status !== 'Cancelled') {
+          pendingBalance += Math.max(0, (Number(b.totalAmount) || 0) - (Number(b.paidAmount) || 0));
+        }
+      });
+
+      document.getElementById('kpiTotalHallsVal').textContent = totalHalls;
+      document.getElementById('kpiHallsSubVal').textContent = `${activeHalls} Active • ${maintHalls} Maintenance`;
+      document.getElementById('kpiActiveBookingsVal').textContent = activeBookings;
+      document.getElementById('kpiBookingsSubVal').textContent = `${pendingCount} Pending approval`;
+      document.getElementById('kpiCollectedRevenueVal').textContent = formatRupees(collected);
+      document.getElementById('kpiPendingBalanceVal').textContent = formatRupees(pendingBalance);
+    }
+
+    function renderAdminBookingsList() {
+      const q = (document.getElementById('adminBookingSearch')?.value || '').trim().toLowerCase();
+      const statusSel = document.getElementById('adminBookingStatusSelect')?.value || 'ALL';
+      const qFilter = appState.adminQuickFilter || 'ALL';
+      const todayIso = isoOffset(0);
+      const plus7Iso = isoOffset(7);
+
+      const list = appState.bookings.filter((b) => {
+        const hall = getHall(b.hallId);
+        const cust = getCustomer(b.customerId);
+        const due = b.status === 'Cancelled' ? 0 : Math.max(0, b.totalAmount - b.paidAmount);
+
+        if (statusSel !== 'ALL' && b.status !== statusSel) return false;
+        if (qFilter === 'NEXT_7_DAYS' && (b.status === 'Cancelled' || b.date < todayIso || b.date > plus7Iso)) return false;
+        if (qFilter === 'BALANCE_DUE' && due <= 0) return false;
+        if (qFilter === 'PENDING_APPROVAL' && b.status !== 'Pending') return false;
+
+        if (q) {
+          const hay = `${b.id} ${b.receiptId} ${b.hallId} ${hall ? hall.name : ''} ${cust ? cust.name : ''} ${b.eventType}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('adminBookingsList');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-[#E3DFD7] p-8 text-center text-sm text-[#5B6862]">No matching bookings found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((b) => {
+          const hall = getHall(b.hallId);
+          const cust = getCustomer(b.customerId);
+          const slot = getSlot(b.slotId);
+          const due = b.status === 'Cancelled' ? 0 : Math.max(0, b.totalAmount - b.paidAmount);
+
+          return `
+            <div class="bg-white rounded-2xl border border-[#E3DFD7] shadow-soft p-5 space-y-3.5">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-linen border border-[#DDD8CE] text-forest-900">${escapeHtml(b.id)}</span>
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-forest-900 text-white">${escapeHtml(b.hallId)}</span>
+                    <h3 class="font-display font-bold text-lg text-forest-900">${escapeHtml(hall ? hall.name : b.hallId)}</h3>
+                    ${statusBadgeHtml(b.status)}
+                  </div>
+                  <p class="text-xs text-[#5B6862] mt-1 tabular-nums">
+                    Customer: <strong>${escapeHtml(cust ? cust.name : b.customerId)}</strong> (${escapeHtml(cust ? cust.phone : '')}) •
+                    📅 <strong>${formatDateShort(b.date)}</strong> • 🕒 ${escapeHtml(slot.label)} (${escapeHtml(slot.windowText)}) • ${b.guests} guests
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  ${
+                    b.status === 'Pending'
+                      ? `<button type="button" onclick="adminUpdateBookingStatus('${b.id}', 'Confirmed')" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-forest-700 text-white text-xs font-semibold">Approve</button>`
+                      : ''
+                  }
+                  ${
+                    b.status === 'Confirmed'
+                      ? `<button type="button" onclick="adminUpdateBookingStatus('${b.id}', 'Completed')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">Mark Completed</button>`
+                      : ''
+                  }
+                  ${
+                    b.status !== 'Cancelled' && due > 0
+                      ? `<button type="button" onclick="openPaymentModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-brass-50 hover:bg-brass-100 text-brass-800 border border-brass-200 text-xs font-semibold">Collect Payment</button>`
+                      : ''
+                  }
+                  <button type="button" onclick="openReceiptModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-linen hover:bg-[#E4DFD4] text-[#2C3833] text-xs font-semibold">
+                    Receipt
+                  </button>
+                  ${
+                    b.status !== 'Cancelled'
+                      ? `<button type="button" onclick="adminUpdateBookingStatus('${b.id}', 'Cancelled')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">Cancel</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-linen border border-[#E3DFD7] p-3 text-xs tabular-nums">
+                <div><span class="text-[#6B7771] block">Tariff + Deposit</span><strong class="font-mono">${formatRupees(b.slotTariff)} + ${formatRupees(b.securityDeposit)}</strong></div>
+                <div><span class="text-[#6B7771] block">Total</span><strong class="font-mono text-forest-900">${formatRupees(b.totalAmount)}</strong></div>
+                <div><span class="text-[#6B7771] block">Paid</span><strong class="font-mono text-emerald-700">${formatRupees(b.paidAmount)}</strong></div>
+                <div><span class="text-[#6B7771] block">Balance Due</span><strong class="font-mono text-brass-800">${formatRupees(due)}</strong></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function adminUpdateBookingStatus(bookingId, newStatus) {
+      const b = appState.bookings.find((item) => item.id === bookingId);
+      if (!b) return;
+      b.status = newStatus;
+      persistAppState();
+      showToast(`Booking ${b.id} marked as ${newStatus}.`, 'success');
+      renderAdminConsole();
+    }
+
+    // ==================== ADMIN HALLS & HALL IDs ====================
+    function renderAdminHallsGrid() {
+      const grid = document.getElementById('adminHallsGrid');
+      grid.innerHTML = appState.halls
+        .map((hall) => {
+          const isActive = hall.status === 'Active';
+          return `
+            <div class="bg-white rounded-2xl border border-[#E3DFD7] shadow-soft p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-forest-900 text-white">${escapeHtml(hall.id)}</span>
+                    <h3 class="text-lg font-display font-bold text-forest-900">${escapeHtml(hall.name)}</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                      isActive
+                        ? 'bg-forest-50 text-forest border-forest-200'
+                        : 'bg-brass-50 text-brass-800 border-brass-200'
+                    }">${escapeHtml(hall.status)}</span>
+                  </div>
+                  <p class="text-xs text-[#5B6862] mt-1">📍 ${escapeHtml(hall.locality)} • 👥 Capacity: <strong class="tabular-nums">${hall.capacity}</strong></p>
+                </div>
+                <span class="font-mono text-xs font-bold text-forest tabular-nums">${formatRupees(hall.securityDeposit)} Dep</span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+                <div class="p-2.5 rounded-xl bg-linen border border-[#E3DFD7]"><span class="text-[#6B7771] block text-[11px]">Morning</span><strong class="font-mono">${formatRupees(hall.morningRate)}</strong></div>
+                <div class="p-2.5 rounded-xl bg-linen border border-[#E3DFD7]"><span class="text-[#6B7771] block text-[11px]">Afternoon</span><strong class="font-mono">${formatRupees(hall.afternoonRate)}</strong></div>
+                <div class="p-2.5 rounded-xl bg-linen border border-[#E3DFD7]"><span class="text-[#6B7771] block text-[11px]">Evening</span><strong class="font-mono">${formatRupees(hall.eveningRate)}</strong></div>
+                <div class="p-2.5 rounded-xl bg-linen border border-[#E3DFD7]"><span class="text-[#6B7771] block text-[11px]">Full Day</span><strong class="font-mono">${formatRupees(hall.fullDayRate)}</strong></div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                ${(hall.amenities || [])
+                  .map((am) => `<span class="px-2 py-0.5 rounded-md text-xs bg-linen text-[#2C3833] border border-[#E3DFD7]">${escapeHtml(am)}</span>`)
+                  .join('')}
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#EFECE6]">
+                <button
+                  type="button"
+                  onclick="toggleHallStatus('${hall.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-linen hover:bg-[#E4DFD4] text-[#2C3833] text-xs font-semibold"
+                >
+                  Set ${isActive ? 'Maintenance' : 'Active'}
+                </button>
+                <button
+                  type="button"
+                  onclick="openHallEditorModal('${hall.id}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-forest hover:bg-forest-700 text-white text-xs font-semibold"
+                >
+                  Edit Hall
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleHallStatus(hallId) {
+      const hall = getHall(hallId);
+      if (!hall) return;
+      hall.status = hall.status === 'Active' ? 'Maintenance' : 'Active';
+      persistAppState();
+      showToast(`${hall.id} (${hall.name}) is now ${hall.status}.`, 'info');
+      renderAdminConsole();
+    }
+
+    function openHallEditorModal(hallId = null) {
+      const errEl = document.getElementById('hallEditorErrorMsg');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      if (hallId) {
+        const hall = getHall(hallId);
+        if (!hall) return;
+        document.getElementById('hallEditorTitle').textContent = `Edit Hall (${hall.id})`;
+        document.getElementById('editHallOriginalIdField').value = hall.id;
+        document.getElementById('editHallIdInput').value = hall.id;
+        document.getElementById('editHallName').value = hall.name;
+        document.getElementById('editHallLocality').value = hall.locality;
+        document.getElementById('editHallStatus').value = hall.status;
+        document.getElementById('editHallCapacity').value = hall.capacity;
+        document.getElementById('editHallDeposit').value = hall.securityDeposit;
+        document.getElementById('editHallMorning').value = hall.morningRate;
+        document.getElementById('editHallAfternoon').value = hall.afternoonRate;
+        document.getElementById('editHallEvening').value = hall.eveningRate;
+        document.getElementById('editHallFullDay').value = hall.fullDayRate;
+        document.getElementById('editHallAmenities').value = (hall.amenities || []).join(', ');
+      } else {
+        document.getElementById('hallEditorTitle').textContent = 'Add New Hall';
+        document.getElementById('editHallOriginalIdField').value = '';
+        document.getElementById('editHallIdInput').value = nextHallIdSuggestion();
+        document.getElementById('editHallName').value = '';
+        document.getElementById('editHallLocality').value = '';
+        document.getElementById('editHallStatus').value = 'Active';
+        document.getElementById('editHallCapacity').value = 250;
+        document.getElementById('editHallDeposit').value = 8000;
+        document.getElementById('editHallMorning').value = 14000;
+        document.getElementById('editHallAfternoon').value = 11000;
+        document.getElementById('editHallEvening').value = 20000;
+        document.getElementById('editHallFullDay').value = 42000;
+        document.getElementById('editHallAmenities').value = 'Central AC, Stage & Sound, Dining Space, Parking';
+      }
+
+      openModalById('hallEditorModal');
+      setTimeout(() => document.getElementById('editHallIdInput').focus(), 50);
+    }
+
+    function submitHallEditor(event) {
+      event.preventDefault();
+      const origId = document.getElementById('editHallOriginalIdField').value.trim();
+      const newId = document.getElementById('editHallIdInput').value.trim().toUpperCase();
+      const name = document.getElementById('editHallName').value.trim();
+      const locality = document.getElementById('editHallLocality').value.trim();
+      const status = document.getElementById('editHallStatus').value;
+      const capacity = Math.max(10, Number(document.getElementById('editHallCapacity').value || 100));
+      const securityDeposit = Math.max(0, Number(document.getElementById('editHallDeposit').value || 0));
+      const morningRate = Math.max(500, Number(document.getElementById('editHallMorning').value || 5000));
+      const afternoonRate = Math.max(500, Number(document.getElementById('editHallAfternoon').value || 5000));
+      const eveningRate = Math.max(500, Number(document.getElementById('editHallEvening').value || 5000));
+      const fullDayRate = Math.max(1000, Number(document.getElementById('editHallFullDay').value || 10000));
+      const amenities = document
+        .getElementById('editHallAmenities')
+        .value.split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const errEl = document.getElementById('hallEditorErrorMsg');
+      if (!newId || !name || !locality) {
+        errEl.textContent = 'Hall ID, Hall Name, and Locality are required.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const duplicate = appState.halls.find((h) => h.id.toUpperCase() === newId && h.id !== origId);
+      if (duplicate) {
+        errEl.textContent = `Hall ID "${newId}" already exists. Please use a unique Hall ID.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (origId) {
+        const existing = getHall(origId);
+        if (existing) {
+          existing.id = newId;
+          existing.name = name;
+          existing.locality = locality;
+          existing.status = status;
+          existing.capacity = capacity;
+          existing.securityDeposit = securityDeposit;
+          existing.morningRate = morningRate;
+          existing.afternoonRate = afternoonRate;
+          existing.eveningRate = eveningRate;
+          existing.fullDayRate = fullDayRate;
+          existing.amenities = amenities;
+          if (origId !== newId) {
+            appState.bookings.forEach((b) => {
+              if (b.hallId === origId) b.hallId = newId;
+            });
+            if (appState.selectedHallId === origId) appState.selectedHallId = newId;
+          }
+          showToast(`Updated hall ${newId} (${name}).`, 'success');
+        }
+      } else {
+        appState.halls.push({
+          id: newId,
+          name,
+          locality,
+          status,
+          capacity,
+          securityDeposit,
+          morningRate,
+          afternoonRate,
+          eveningRate,
+          fullDayRate,
+          amenities,
+        });
+        if (!appState.selectedHallId && status === 'Active') {
+          appState.selectedHallId = newId;
+        }
+        showToast(`Added new hall ${newId} (${name}).`, 'success');
+      }
+
+      persistAppState();
+      closeModalById('hallEditorModal');
+      renderAdminConsole();
+    }
+
+    // ==================== ADMIN CUSTOMERS & PAYMENTS LEDGER ====================
+    function renderAdminCustomersTable() {
+      const tbody = document.getElementById('adminCustomersTableBody');
+      tbody.innerHTML = appState.customers
+        .map((c) => {
+          const custBookings = appState.bookings.filter((b) => b.customerId === c.id);
+          let billed = 0;
+          let paid = 0;
+          let due = 0;
+
+          custBookings.forEach((b) => {
+            paid += Number(b.paidAmount) || 0;
+            if (b.status !== 'Cancelled') {
+              billed += Number(b.totalAmount) || 0;
+              due += Math.max(0, (Number(b.totalAmount) || 0) - (Number(b.paidAmount) || 0));
+            }
+          });
+
+          return `
+            <tr class="hover:bg-linen/60">
+              <td class="py-3 px-4">
+                <div class="font-bold text-forest-900">${escapeHtml(c.name)}</div>
+                <div class="font-mono text-[11px] text-[#6B7771]">${escapeHtml(c.id)}</div>
+              </td>
+              <td class="py-3 px-4 font-mono text-xs">
+                <div>${escapeHtml(c.phone)}</div>
+                <div class="text-[#6B7771]">${escapeHtml(c.email)}</div>
+              </td>
+              <td class="py-3 px-4 text-xs text-[#5B6862]">${escapeHtml(c.address)}</td>
+              <td class="py-3 px-4 text-center font-mono font-bold">${custBookings.length}</td>
+              <td class="py-3 px-4 text-right font-mono font-semibold">${formatRupees(billed)}</td>
+              <td class="py-3 px-4 text-right font-mono font-bold text-emerald-700">${formatRupees(paid)}</td>
+              <td class="py-3 px-4 text-right font-mono font-bold text-brass-800">${formatRupees(due)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAdminPaymentsLedgerTable() {
+      const methodFilter = document.getElementById('adminLedgerMethodFilter')?.value || 'ALL';
+      const txns = [];
+
+      appState.bookings.forEach((b) => {
+        const cust = getCustomer(b.customerId);
+        (b.payments || []).forEach((p) => {
+          if (methodFilter !== 'ALL' && p.method !== methodFilter) return;
+          txns.push({
+            txnId: p.txnId,
+            bookingId: b.id,
+            hallId: b.hallId,
+            customerName: cust ? cust.name : b.customerId,
+            method: p.method,
+            date: p.date,
+            amount: p.amount,
+          });
+        });
+      });
+
+      const tbody = document.getElementById('adminPaymentsLedgerBody');
+      if (txns.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center text-xs text-[#6B7771]">No payment entries match this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = txns
+        .map(
+          (t) => `
+          <tr class="hover:bg-linen/60">
+            <td class="py-3 px-4 font-mono text-xs font-bold text-forest-900">${escapeHtml(t.txnId)}</td>
+            <td class="py-3 px-4 font-mono text-xs">${escapeHtml(t.bookingId)}</td>
+            <td class="py-3 px-4 font-mono text-xs font-bold">${escapeHtml(t.hallId)}</td>
+            <td class="py-3 px-4 text-xs font-medium">${escapeHtml(t.customerName)}</td>
+            <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded bg-linen border border-[#DDD8CE] font-semibold">${escapeHtml(t.method)}</span></td>
+            <td class="py-3 px-4 font-mono text-xs text-[#5B6862]">${formatDateShort(t.date)}</td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-emerald-700">${formatRupees(t.amount)}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    // ==================== PAYMENT & RECEIPT MODALS ====================
+    function openPaymentModal(bookingId) {
+      const b = appState.bookings.find((item) => item.id === bookingId);
+      if (!b) return;
+      const due = b.status === 'Cancelled' ? 0 : Math.max(0, b.totalAmount - b.paidAmount);
+      if (due <= 0) {
+        showToast('No remaining balance due for this booking.', 'info');
+        return;
+      }
+
+      document.getElementById('payBookingIdField').value = b.id;
+      document.getElementById('paymentActionTitle').textContent = `Record Payment — ${b.id}`;
+      document.getElementById('paymentActionSubtitle').textContent = `${b.hallId} • ${formatDateShort(b.date)}`;
+      document.getElementById('paySummaryTotal').textContent = formatRupees(b.totalAmount);
+      document.getElementById('paySummaryPaid').textContent = formatRupees(b.paidAmount);
+      document.getElementById('paySummaryDue').textContent = formatRupees(due);
+
+      const amtInput = document.getElementById('payAmountInput');
+      amtInput.max = due;
+      amtInput.value = due;
+      openModalById('paymentActionModal');
+    }
+
+    function setPayPreset(mode) {
+      const id = document.getElementById('payBookingIdField').value;
+      const b = appState.bookings.find((item) => item.id === id);
+      if (!b) return;
+      const due = Math.max(0, b.totalAmount - b.paidAmount);
+      document.getElementById('payAmountInput').value = mode === 'half' ? Math.max(1, Math.round(due / 2)) : due;
+    }
+
+    function submitPaymentAction(event) {
+      event.preventDefault();
+      const id = document.getElementById('payBookingIdField').value;
+      const b = appState.bookings.find((item) => item.id === id);
+      if (!b) return;
+
+      const due = Math.max(0, b.totalAmount - b.paidAmount);
+      const amt = Math.min(due, Math.max(1, Math.round(Number(document.getElementById('payAmountInput').value || 0))));
+      const method = document.getElementById('payMethodSelect').value;
+
+      b.paidAmount = (Number(b.paidAmount) || 0) + amt;
+      b.payments = b.payments || [];
+      b.payments.push({
+        txnId: 'TXN-' + Math.floor(10000 + Math.random() * 90000),
+        amount: amt,
+        method,
+        date: isoOffset(0),
+      });
+
+      persistAppState();
+      closeModalById('paymentActionModal');
+      showToast(`Recorded ${formatRupees(amt)} via ${method} for ${b.id}.`, 'success');
+      renderFullApp();
+    }
+
+    function openReceiptModal(bookingId) {
+      const b = appState.bookings.find((item) => item.id === bookingId);
+      if (!b) return;
+      const hall = getHall(b.hallId);
+      const cust = getCustomer(b.customerId);
+      const slot = getSlot(b.slotId);
+      const due = b.status === 'Cancelled' ? 0 : Math.max(0, b.totalAmount - b.paidAmount);
+
+      const paymentRows =
+        b.payments && b.payments.length > 0
+          ? b.payments
+              .map(
+                (p) => `
+              <tr>
+                <td class="py-1.5 font-mono text-xs">${escapeHtml(p.txnId)}</td>
+                <td class="py-1.5 text-xs">${escapeHtml(p.method)}</td>
+                <td class="py-1.5 font-mono text-xs">${formatDateShort(p.date)}</td>
+                <td class="py-1.5 font-mono text-xs text-right font-bold">${formatRupees(p.amount)}</td>
+              </tr>
+            `
+              )
+              .join('')
+          : `<tr><td colspan="4" class="py-2 text-xs text-[#6B7771] text-center">No payments recorded yet</td></tr>`;
+
+      document.getElementById('receiptPrintContent').innerHTML = `
+        <div class="flex items-start justify-between border-b border-[#E3DFD7] pb-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-terracotta">Official Event Receipt</p>
+            <h3 class="text-xl font-display font-bold text-forest-900">Community Hall</h3>
+            <p class="text-xs text-[#5B6862]">Single-Event Slot Reservation • INR (₹)</p>
+          </div>
+          <div class="text-right font-mono text-xs tabular-nums">
+            <div>Receipt: <strong>${escapeHtml(b.receiptId)}</strong></div>
+            <div>Booking: <strong>${escapeHtml(b.id)}</strong></div>
+            <div class="mt-1">${statusBadgeHtml(b.status)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs bg-linen rounded-xl p-3.5 border border-[#E3DFD7]">
+          <div>
+            <span class="text-[#6B7771] block text-[10px] font-bold uppercase">Hall &amp; Hall ID</span>
+            <strong class="font-mono text-forest-900">${escapeHtml(b.hallId)}</strong> — <strong>${escapeHtml(hall ? hall.name : b.hallId)}</strong>
+            <div class="text-[#5B6862]">${escapeHtml(hall ? hall.locality : '')}</div>
+          </div>
+          <div>
+            <span class="text-[#6B7771] block text-[10px] font-bold uppercase">Customer</span>
+            <strong class="text-[#18221E]">${escapeHtml(cust ? cust.name : b.customerId)}</strong>
+            <div class="font-mono text-[#5B6862]">${escapeHtml(cust ? cust.phone : '')}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-xs tabular-nums">
+          <div class="flex justify-between"><span class="text-[#5B6862]">Single Date &amp; Slot</span><strong class="font-mono">${formatDateShort(b.date)} • ${escapeHtml(slot.label)} (${escapeHtml(slot.windowText)})</strong></div>
+          <div class="flex justify-between"><span class="text-[#5B6862]">Event &amp; Guests</span><span>${escapeHtml(b.eventType)} • ${b.guests} guests</span></div>
+          <div class="flex justify-between"><span class="text-[#5B6862]">Slot Tariff</span><span class="font-mono">${formatRupees(b.slotTariff)}</span></div>
+          <div class="flex justify-between"><span class="text-[#5B6862]">Refundable Security Deposit</span><span class="font-mono">${formatRupees(b.securityDeposit)}</span></div>
+          <div class="flex justify-between pt-1.5 border-t border-[#E3DFD7] text-sm"><span class="font-bold">Total Payable</span><strong class="font-mono text-forest-900">${formatRupees(b.totalAmount)}</strong></div>
+          <div class="flex justify-between"><span class="text-[#5B6862]">Paid Amount</span><strong class="font-mono text-emerald-700">${formatRupees(b.paidAmount)}</strong></div>
+          <div class="flex justify-between"><span class="text-[#5B6862]">Remaining Balance</span><strong class="font-mono text-brass-800">${formatRupees(due)}</strong></div>
+        </div>
+
+        <div class="pt-3 border-t border-[#E3DFD7]">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7771] mb-1.5">Payment Transactions</p>
+          <table class="w-full text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-[#E3DFD7] text-[10px] uppercase text-[#6B7771]">
+                <th class="py-1">Txn ID</th>
+                <th class="py-1">Mode</th>
+                <th class="py-1">Date</th>
+                <th class="py-1 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EFECE6]">${paymentRows}</tbody>
+          </table>
+        </div>
+
+        <p class="text-[11px] text-[#6B7771] bg-linen rounded-xl p-3 border border-[#E3DFD7]">
+          Venue Policy: Valid strictly for the single date and single time slot stated above. Multi-day and durable bookings are not issued. Security deposit is refundable post-inspection subject to venue rules.
+        </p>
+      `;
+
+      openModalById('bookingReceiptModal');
+    }
+
+    // ==================== KEYBOARD & BACKDROP CLOSERS ====================
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const modalIds = [
+        'bookingReceiptModal',
+        'paymentActionModal',
+        'bookingConfirmationModal',
+        'hallEditorModal',
+        'customerProfileModal',
+      ];
+      modalIds.forEach((id) => closeModalById(id));
+      const adminModal = document.getElementById('adminLoginModal');
+      if (adminModal && !adminModal.classList.contains('hidden')) {
+        closeAdminLoginModal();
+      }
+    });
+
+    ['customerProfileModal', 'hallEditorModal', 'bookingConfirmationModal', 'paymentActionModal', 'bookingReceiptModal'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', (e) => {
+        if (e.target === el) closeModalById(id);
+      });
+    });
+
+    document.getElementById('adminLoginModal')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeAdminLoginModal();
+    });
+
+    // ==================== BOOTSTRAP ====================
+    renderFullApp();
+  </script>
+</body>
+</html>
